@@ -3,9 +3,21 @@
 An Arch-based live medium with a graphical, offline installer. The installer is
 written in **C + GTK3** — no Python, no terminal window, no network access.
 
-- Interface and installed system: English (default locale `en_US.UTF-8`,
-  keyboard `us`).
-- Editions: **XFCE Full**, **XFCE Minimal**, **Console**.
+- Interface: English (default locale `en_US.UTF-8`, keyboard `us`).
+- Editions: **Niri Full**, **Niri Minimal**, **Console**.
+- **Niri** tiling Wayland compositor with a Zynx wallpaper (`swaybg`) and
+  **fuzzel** as the application launcher. There is no display manager: the live
+  medium autologs `zynx` on tty1 and starts `niri-session`.
+- Applications: **Firefox**, **foot** (terminal), **yazi** (Files), **Celluloid**
+  (media player) and **7zip**. Niri Minimal omits Celluloid.
+- Key bindings: `Mod+T` terminal, `Mod+E` Files, `Mod+F` Firefox, `Mod+D`
+  launcher, `Mod+I` installer, `Mod+Q` close window.
+- **PipeWire + WirePlumber** audio with PulseAudio, ALSA and JACK
+  compatibility, plus Bluetooth audio.
+- Hardware support: **UPower** battery reporting, **brightnessctl** backlight
+  control, Mesa VA-API (Intel iHD and AMD radeonsi), Vulkan
+  (AMD/Intel/Nouveau), OpenCL and **GNOME Keyring** as the secret service.
+- X11 applications run through **XWayland** (`xwayland-satellite`).
 - Login shell for the new user: **bash**, **zsh** or **fish**.
 - Separate `/home` partition, configurable root size and an optional
   **swap file** (0/2/4/8 GiB).
@@ -13,8 +25,8 @@ written in **C + GTK3** — no Python, no terminal window, no network access.
   before writing anything.
 - Optional “Make Zynx the default boot entry” switch (UEFI `BootOrder`).
 - Magic SysRq (REISUB) enabled on the live medium and the installed system.
-- GRUB for both BIOS and UEFI, `fstrim.timer`, `mkfs.ext4 -m 1`, retry logic for
-  slow partition device nodes and an install log copied to the target.
+- GRUB on the installed system, `fstrim.timer`, `mkfs.ext4 -m 1`, retry logic
+  for slow partition device nodes and an install log copied to the target.
 
 ## Download
 
@@ -22,14 +34,17 @@ The ISO is published as a release asset:
 
 <https://github.com/matvey14ustinov13-ctrl/backup-team.github.io/releases/latest>
 
-Extract the ZIP, verify the SHA256 and write the ISO with `dd` or Rufus (DD
-mode). See `README.md` inside the ZIP for the full bilingual guide.
+The current build is dated **2026.11.30** (ISO about 2.1 GiB). The latest
+published GitHub release still carries Zynx 1.0 with XFCE until the Niri image
+is uploaded. Download every part of a split ZIP into one folder, extract the
+ISO, verify the SHA256 and write it with `dd` or Rufus (DD mode). See
+`README.md` inside the archive for the full bilingual guide.
 
 ## Requirements
 
 - x86_64, 2 GiB RAM, 12 GiB disk (16 GiB recommended).
 - UEFI or BIOS; Secure Boot must be disabled.
-- USB drive of 2 GB or more.
+- USB drive of 4 GB or more.
 
 ## Repository layout
 

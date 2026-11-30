@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Zynx Linux — an offline Arch Linux installer with the Niri Wayland desktop, written in C + GTK3.">
     <title>Zynx Linux — Backup Team</title>
     <style>
         body {
@@ -85,16 +86,17 @@
 </head>
 <body>
     <header>
-        <h1>Zynx Linux <span class="badge">v1.0</span></h1>
-        <p>A clean, offline Arch Linux installer with XFCE, built by Backup Team.</p>
+        <h1>Zynx Linux <span class="badge">2026.11.30</span></h1>
+        <p>An offline Arch Linux installer with the Niri Wayland desktop, built by Backup Team.</p>
     </header>
 
     <main>
         <p>
             Zynx Linux is an Arch-based live medium with a graphical installer written in
             C + GTK3 (no Python, no terminal needed). The installer copies the live system
-            to the target disk, configures the boot loader and creates your user account.
-            The interface and the installed system are in English.
+            to the target disk, sets up GRUB and creates your user account. The live
+            session and the installed system use <strong>Niri</strong>, a tiling Wayland
+            compositor, with no display manager. The interface is in English.
         </p>
 
         <a class="download" href="https://github.com/matvey14ustinov13-ctrl/backup-team.github.io/releases/latest">
@@ -104,14 +106,42 @@
             Release notes and SHA256
         </a>
 
+        <div class="note">
+            <strong>Build status.</strong> This page describes the current Niri build
+            (30 November 2026, ISO about 2.1 GiB). The published GitHub release still
+            contains Zynx 1.0 with XFCE until the Niri image is uploaded; the download
+            buttons always point to the newest published release.
+        </div>
+
         <h2>What you get</h2>
         <ul>
-            <li><strong>XFCE Full</strong> — Firefox, LibreOffice, GIMP, VLC, printing and media support.</li>
-            <li><strong>XFCE Minimal</strong> — XFCE with essential applications only.</li>
-            <li><strong>Console</strong> — no graphical desktop; text login, networking and package tools.</li>
-            <li>Login shell for the new user: <strong>bash</strong>, <strong>zsh</strong> or <strong>fish</strong>.</li>
-            <li>A separate <strong>/home</strong> partition and an optional <strong>swap file</strong> (0, 2, 4 or 8 GiB).</li>
-            <li>Formatting is <strong>off by default</strong>; the installer shows the layout it will use.</li>
+            <li><strong>Niri Full</strong> — Firefox, the <strong>foot</strong> terminal,
+                <strong>yazi</strong> (Files), <strong>Celluloid</strong> player,
+                <strong>fuzzel</strong> launcher and a Zynx wallpaper.</li>
+            <li><strong>Niri Minimal</strong> — the same Niri desktop without Celluloid.</li>
+            <li><strong>Console</strong> — no graphical desktop; text login, networking
+                and package tools.</li>
+            <li>Tiling key bindings: <code>Mod+T</code> terminal, <code>Mod+E</code> Files,
+                <code>Mod+F</code> Firefox, <code>Mod+D</code> launcher,
+                <code>Mod+I</code> installer, <code>Mod+Q</code> close window.</li>
+            <li><strong>PipeWire + WirePlumber</strong> audio with PulseAudio, ALSA and
+                JACK compatibility, plus Bluetooth audio.</li>
+            <li>Laptop support: <strong>UPower</strong> battery reporting and
+                <strong>brightnessctl</strong> backlight control.</li>
+            <li><strong>GNOME Keyring</strong> secret service, started from the console
+                login through PAM.</li>
+            <li>Hardware video decoding through Mesa VA-API
+                (<strong>Intel iHD</strong> and <strong>AMD radeonsi</strong>), Vulkan
+                for AMD/Intel/Nouveau and OpenCL.</li>
+            <li>X11 applications run through <strong>XWayland</strong>
+                (<code>xwayland-satellite</code>).</li>
+            <li><strong>7zip</strong> for archives, plus the usual Arch tools.</li>
+            <li>Login shell for the new user: <strong>bash</strong>, <strong>zsh</strong>
+                or <strong>fish</strong>.</li>
+            <li>A separate <strong>/home</strong> partition and an optional
+                <strong>swap file</strong> (0, 2, 4 or 8 GiB).</li>
+            <li>Formatting is <strong>off by default</strong>; the installer shows the
+                layout it will use.</li>
             <li>Optional “Make Zynx the default boot entry” switch.</li>
             <li>Magic SysRq enabled on the live medium and the installed system:
                 <code>Alt + SysRq</code>, then <code>R E I S U B</code>.</li>
@@ -121,11 +151,14 @@
         <ul>
             <li>A 64-bit x86 computer, at least 12 GiB of disk space (16 GiB recommended).</li>
             <li>At least 2 GiB of RAM.</li>
-            <li>A USB drive of 2 GB or more, or a virtual machine.</li>
+            <li>A USB drive of 4 GB or more, or a virtual machine.</li>
+            <li>Secure Boot must be disabled: the medium is not signed.</li>
         </ul>
 
         <h2>Write the image to a USB drive</h2>
-        <p>Download the ZIP, extract the ISO and verify it:</p>
+        <p>Download the release archive, extract the ISO and verify it. If the release
+           is published in parts, download every part (<code>.z01</code>, <code>.z02</code>, …
+           and <code>.zip</code>) into one folder first:</p>
 <pre>sha256sum zynx-YYYY.MM.DD-x86_64.iso</pre>
         <p>On Linux or macOS:</p>
 <pre>sudo dd if=zynx-YYYY.MM.DD-x86_64.iso of=/dev/sdX bs=8M status=progress oflag=sync</pre>
@@ -135,9 +168,12 @@
         <h2>Install</h2>
         <ol>
             <li>Boot the medium (UEFI or BIOS) and choose <em>Zynx Linux</em>.</li>
-            <li>The live desktop logs in automatically as <code>zynx</code>.</li>
-            <li>Start <em>Install Zynx Linux</em> from the desktop.</li>
-            <li>Choose edition, shell and disk, then create the user account.</li>
+            <li>The live session logs in automatically as <code>zynx</code> and starts
+                the Niri desktop.</li>
+            <li>Start <em>Install Zynx Linux</em> from the desktop, or press
+                <code>Mod+I</code>.</li>
+            <li>Choose Niri Full, Niri Minimal or Console, the shell and the disk, then
+                create the user account.</li>
             <li>Set the root partition size and the swap file size; select whether Zynx
                 should become the default boot entry.</li>
             <li>Review the summary, type the confirmation word and wait for the copy to finish.</li>
@@ -153,16 +189,21 @@
 
         <h2>After installation</h2>
         <p>
-            Log in with the account you created. Administrative tasks use <code>sudo</code>;
-            the root account stays locked unless you set a root password during installation.
-            The system is offline-installed: update it with <code>sudo pacman -Syu</code>.
+            Log in on tty1 with the account you created. There is no display manager:
+            the shell profile starts <code>niri-session</code> automatically, and
+            PipeWire audio, UPower, brightness control and the GNOME Keyring secret
+            service come up with the session. Administrative tasks use
+            <code>sudo</code>; the root account stays locked unless you set a root
+            password during installation. The system is offline-installed: update it
+            with <code>sudo pacman -Syu</code>.
         </p>
 
         <h2>Источник и сборка</h2>
         <p>
             Исходники проекта (профиль archiso, установщик на C, скрипты сборки) находятся в
             <a href="https://github.com/matvey14ustinov13-ctrl/backup-team.github.io/tree/main/zynx/source">zynx/source</a>.
-            ISO собирается на Arch Linux командой <code>sudo bash build-arch-amdgpu-shell.sh</code>.
+            ISO собирается на Arch Linux командой <code>sudo bash build-arch-amdgpu-shell.sh</code>,
+            быстрая проверка профиля без сборки — <code>VALIDATE_ONLY=1 bash build-arch-amdgpu-shell.sh</code>.
         </p>
 
         <h2>License</h2>
@@ -170,7 +211,7 @@
     </main>
 
     <footer>
-        <p><a href="../">Backup Team</a> · <a href="https://github.com/matvey14ustinov13-ctrl">GitHub</a> · GPL v3</p>
+        <p><a href="../">Backup Team</a> · <a href="https://github.com/matvey14ustinov13-ctrl">GitHub</a> · GPL v3 · build 2026.11.30</p>
     </footer>
 </body>
 </html>
