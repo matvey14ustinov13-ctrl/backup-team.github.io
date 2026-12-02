@@ -34,11 +34,13 @@ The ISO is published as a release asset:
 
 <https://github.com/matvey14ustinov13-ctrl/backup-team.github.io/releases/latest>
 
-The current build is dated **2026.11.30** (ISO about 2.1 GiB). The latest
-published GitHub release still carries Zynx 1.0 with XFCE until the Niri image
-is uploaded. Download every part of a split ZIP into one folder, extract the
-ISO, verify the SHA256 and write it with `dd` or Rufus (DD mode). See
-`README.md` inside the archive for the full bilingual guide.
+The current build is dated **2026.11.30** (ISO about 2.1 GiB).
+
+Each release is one **7z archive** (`zynx-YYYY.MM.DD-release.7z`, about 2 GiB)
+holding the ISO, its SHA256 checksum, `README.md` and `INSTALL.txt`. Extract it
+with 7-Zip/WinRAR on Windows, `7z x` or `bsdtar -xf` on Linux/macOS, verify the
+SHA256 and write it with `dd` or Rufus (DD mode). See `README.md` inside
+the archive for the full bilingual guide.
 
 ## Requirements
 

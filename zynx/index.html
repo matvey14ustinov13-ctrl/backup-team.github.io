@@ -107,10 +107,12 @@
         </a>
 
         <div class="note">
-            <strong>Build status.</strong> This page describes the current Niri build
-            (30 November 2026, ISO about 2.1 GiB). The published GitHub release still
-            contains Zynx 1.0 with XFCE until the Niri image is uploaded; the download
-            buttons always point to the newest published release.
+            <strong>Release 2026.12.02.</strong> The current Niri build (30 November 2026,
+            ISO about 2.1 GiB) is published on GitHub as a single <strong>7z</strong> archive
+            (<code>zynx-2026.11.30-release.7z</code>) with the ISO, its SHA256 checksum and the
+            installation guides. A plain ZIP is larger than GitHub's 2 GiB per-file limit, so
+            7z is used. Verify the SHA256, then write the image to a USB drive
+            (<code>sudo dd</code> or Rufus in DD mode).
         </div>
 
         <h2>What you get</h2>
@@ -155,11 +157,23 @@
             <li>Secure Boot must be disabled: the medium is not signed.</li>
         </ul>
 
-        <h2>Write the image to a USB drive</h2>
-        <p>Download the release archive, extract the ISO and verify it. If the release
-           is published in parts, download every part (<code>.z01</code>, <code>.z02</code>, …
-           and <code>.zip</code>) into one folder first:</p>
-<pre>sha256sum zynx-YYYY.MM.DD-x86_64.iso</pre>
+        <h2>Download and extract</h2>
+        <p>The release is a <strong>single 7z archive</strong>
+           (<code>zynx-YYYY.MM.DD-release.7z</code>, about 2 GiB) that contains the ISO,
+           its SHA256 checksum, this guide (<code>README.md</code>) and a short
+           <code>INSTALL.txt</code>. A plain ZIP would be larger than GitHub's 2 GiB
+           limit for one file, so 7z is used. Open the archive with
+           <a href="https://www.7-zip.org/">7-Zip</a> or WinRAR, or run:</p>
+<pre>7z x zynx-YYYY.MM.DD-release.7z          # Linux (package 7zip / p7zip-full)
+bsdtar -xf zynx-YYYY.MM.DD-release.7z    # alternative on Linux and macOS</pre>
+        <p>Older releases may still be split ZIP volumes (<code>.z01</code>,
+           <code>.z02</code>, … and <code>.zip</code>): download every part into one
+           folder and extract the <code>.zip</code> with 7-Zip or WinRAR.</p>
+
+        <h2>Verify and write to a USB drive</h2>
+        <p>Check the image against the checksum from the archive:</p>
+<pre>sha256sum -c zynx-YYYY.MM.DD-x86_64.iso.sha256    # Linux/macOS
+Get-FileHash .\zynx-YYYY.MM.DD-x86_64.iso -Algorithm SHA256   # PowerShell</pre>
         <p>On Linux or macOS:</p>
 <pre>sudo dd if=zynx-YYYY.MM.DD-x86_64.iso of=/dev/sdX bs=8M status=progress oflag=sync</pre>
         <p>On Windows use <a href="https://rufus.ie/">Rufus</a> in DD mode or
