@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # ============================================================================
-# zynx-install - install Zynx Linux from the live medium to a disk or USB.
+# zynx-install - install Zynx Linux from the installation medium to a disk or USB.
 #
 # This is an offline, image-copy installer: it partitions the target, copies
-# the running live system with rsync, then configures the target in a chroot.
-# It does not use the network and does not need a package repository.
+# the running installation medium with rsync, then configures the target in a
+# chroot.  It does not use the network and does not need a package repository.
 #
 # Usage:
 #   sudo zynx-install --gui
@@ -14,8 +14,8 @@
 #        --timezone UTC --locale en_US.UTF-8 --keyboard us \
 #        --edition full --shell bash --root-size 40 --swap 4 --yes
 #
-# The graphical front-end is zynx-gui (C + GTK3, runs as the live user and
-# asks this script to install through sudo).  --gui is kept as a zenity
+# The graphical front-end is zynx-gui (C + GTK3, runs as root inside the Cage
+# kiosk and asks this script to install directly).  --gui is kept as a zenity
 # fallback and delegates to zynx-gui when it is available.
 # ============================================================================
 set -Eeuo pipefail
@@ -90,7 +90,7 @@ Options:
   --locale LOCALE        UTF-8 locale (default: en_US.UTF-8)
   --keyboard LAYOUT      X11 layout(s) (default: us)
   --yes                  do not ask for the ERASE confirmation
-  --force                allow the live disk or mounted disks (dangerous)
+  --force                allow the installation medium or mounted disks (dangerous)
   --keep-mounted         leave the target mounted for debugging
 EOF
 }
@@ -125,7 +125,7 @@ while (($#)); do
 done
 
 if [[ -z "$MODE" ]]; then
-    if [[ -n "${DISPLAY:-}" ]]; then
+    if [[ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]]; then
         if [[ ${EUID:-$(id -u)} -ne 0 ]] && command -v zynx-gui >/dev/null 2>&1; then
             MODE=gui
         elif command -v zenity >/dev/null 2>&1; then
@@ -234,7 +234,7 @@ validate_details() {
         return 1
     fi
     if [[ "$USERNAME" != "zynx" ]] && getent passwd "$USERNAME" >/dev/null 2>&1; then
-        printf 'That user already exists on the live system; choose another name.\n'
+        printf 'That user already exists on the installation medium; choose another name.\n'
         return 1
     fi
     if [[ -z "$USER_PASSWORD" ]]; then
@@ -274,7 +274,7 @@ validate_disk() {
     local live mp size gib
     live=$(detect_live_disk)
     if [[ -n "$live" && "$DISK" == "$live" && $FORCE -ne 1 ]]; then
-        die "Refusing to install onto the live medium ($DISK). Use --force only if you really mean it."
+        die "Refusing to install onto the installation medium ($DISK). Use --force only if you really mean it."
     fi
     mp=$(lsblk -nlo MOUNTPOINT "$DISK" 2>/dev/null | grep -v '^$' || true)
     if [[ -n "$mp" && $FORCE -ne 1 ]]; then
@@ -423,7 +423,7 @@ ask_gui_timezone_locale() {
         gui_error "Unknown timezone: $TIMEZONE"
     done
 
-    local locs=(en_US.UTF-8 ru_RU.UTF-8 de_DE.UTF-8 fr_FR.UTF-8 es_ES.UTF-8 it_IT.UTF-8 pt_BR.UTF-8 pl_PL.UTF-8 uk_UA.UTF-8 tr_TR.UTF-8 zh_CN.UTF-8 ja_JP.UTF-8)
+    local locs=(en_US.UTF-8 ru_RU.UTF-8)
     local rows=()
     for loc in "${locs[@]}"; do
         if [[ "$loc" == "$LOCALE" ]]; then rows+=("TRUE" "$loc"); else rows+=("FALSE" "$loc"); fi
@@ -627,14 +627,14 @@ fstab_mount() {
 
 copy_system() {
     local -a delete_flag=()
-    # Without formatting, remove files that no longer exist in the live
-    # system so the target is not a half-old, half-new mixture.  Excluded
-    # paths (notably /home/*) are never deleted by rsync.
+    # Without formatting, remove files that no longer exist in the installation
+    # medium's copy of the system so the target is not a half-old, half-new
+    # mixture.  Excluded paths (notably /home/*) are never deleted by rsync.
     if (( FORMAT == 0 )); then
         delete_flag=(--delete)
     fi
 
-    log "Copying the live system to $MOUNT (this takes a few minutes)"
+    log "Copying the system to $MOUNT (this takes a few minutes)"
     rsync -aAXH --numeric-ids --one-file-system --info=progress2 "${delete_flag[@]}" \
         --exclude=/dev/* \
         --exclude=/proc/* \
@@ -664,7 +664,7 @@ copy_system() {
 
 copy_kernel_and_ucode() {
     local f src found
-    log "Copying the kernel and microcode from the live medium"
+    log "Copying the kernel and microcode from the installation medium"
     for f in vmlinuz-linux amd-ucode.img intel-ucode.img; do
         found=""
         for src in \
@@ -680,7 +680,7 @@ copy_kernel_and_ucode() {
             install -m 0644 "$found" "$MOUNT/boot/$f"
             log "  $f <- $found"
         elif [[ "$f" == vmlinuz-linux ]]; then
-            die "Could not find $f on the live medium."
+            die "Could not find $f on the installation medium."
         fi
     done
 }
@@ -813,7 +813,7 @@ if [[ "$MODE" == gui ]]; then
 User: $USERNAME
 Root password: ${ROOT_PASSWORD:+set}${ROOT_PASSWORD:-locked}
 
-Remove the live medium and reboot."
+Remove the installation medium and reboot."
     else
         printf '3\nInstallation failed\n' >"$STATUS" 2>/dev/null || true
         zenity --text-info --title="Installation failed" \
@@ -822,6 +822,6 @@ Remove the live medium and reboot."
     fi
 else
     run_install
-    printf '\nZynx Linux has been installed on %s.\nUser: %s\nRoot password: %s\nRemove the live medium and reboot.\n\n' \
+    printf '\nZynx Linux has been installed on %s.\nUser: %s\nRoot password: %s\nRemove the installation medium and reboot.\n\n' \
         "$DISK" "$USERNAME" "${ROOT_PASSWORD:+set}${ROOT_PASSWORD:-locked}"
 fi

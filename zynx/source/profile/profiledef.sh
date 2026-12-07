@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC2034
 #
-# Zynx Linux archiso profile: Arch Linux + XFCE + official Arch kernel.
+# Zynx Linux archiso profile: Arch Linux + Niri desktop + official Arch kernel.
+# The medium is install-only: it boots straight into the graphical installer.
 # The file is sourced by mkarchiso; all paths are relative to this profile.
 
 iso_name="zynx"
 iso_label="ZYNX"                        # max 11 chars, otherwise FAT32/EFI breaks
 iso_publisher="Zynx Linux"
-iso_application="Zynx Linux Live/Install Medium"
+iso_application="Zynx Linux Installation Medium"
 iso_version="$(date --date="@${SOURCE_DATE_EPOCH:-$(date +%s)}" +%Y.%m.%d)"
 
 install_dir="arch"
@@ -16,6 +17,11 @@ buildmodes=('iso')
 bootmodes=('bios.syslinux' 'uefi.systemd-boot')
 
 pacman_conf="pacman.conf"
+
+# Extra kernel parameters.  Set KERNEL_PARAMS in the environment (for example
+# "console=ttyS0,115200n8") when a diagnostic build with a serial console is
+# needed; normal builds leave the boot command line untouched.
+kernel_params_x86_64="${KERNEL_PARAMS:-}"
 
 airootfs_image_type="squashfs"
 airootfs_image_tool_options=('-comp' 'xz' '-Xbcj' 'x86' '-b' '1M' '-Xdict-size' '1M')
@@ -31,25 +37,16 @@ file_permissions=(
   ["/etc/issue"]="0:0:644"
   ["/etc/issue.zynx"]="0:0:644"
   ["/etc/profile.d/zynx-prompt.sh"]="0:0:644"
-  ["/etc/profile.d/zynx-live.sh"]="0:0:644"
   ["/etc/profile.d/zynx-env.sh"]="0:0:644"
-  ["/etc/sudoers.d/10-zynx-live"]="0:0:440"
-  ["/etc/lightdm/lightdm.conf.d/50-zynx-autologin.conf"]="0:0:644"
-  ["/etc/lightdm/lightdm-gtk-greeter.conf"]="0:0:644"
-  ["/etc/xdg/autostart/zynx-firstboot.desktop"]="0:0:644"
-  ["/etc/xdg/autostart/zynx-wallpaper.desktop"]="0:0:644"
-  ["/etc/systemd/system/zynx-tty1.service"]="0:0:644"
-  ["/usr/local/bin/zynx-apply-wallpaper"]="0:0:755"
-  ["/etc/skel/.dmrc"]="0:0:644"
-  ["/etc/zynx-live"]="0:0:644"
+  ["/etc/xdg/mimeapps.list"]="0:0:644"
   ["/etc/sysctl.d/90-zynx-sysrq.conf"]="0:0:644"
   ["/usr/local/bin/zynx-install"]="0:0:755"
   ["/usr/local/bin/zynx-gui"]="0:0:755"
-  ["/usr/local/bin/zynx-firstboot"]="0:0:755"
   ["/usr/local/bin/zynx-update"]="0:0:755"
   ["/usr/local/share/zynx/zynx-postinstall.sh"]="0:0:755"
   ["/usr/share/applications/zynx-install.desktop"]="0:0:644"
   ["/usr/share/applications/zynx-update.desktop"]="0:0:644"
   ["/usr/share/backgrounds/zynx/zynx-wallpaper.png"]="0:0:644"
+  ["/usr/share/pixmaps/zynx-logo-text-dark.svg"]="0:0:644"
   ["/root"]="0:0:750"
 )

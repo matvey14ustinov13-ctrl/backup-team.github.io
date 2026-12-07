@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="96" viewBox="0 0 300 96">
+  <title>Zynx Linux</title>
+  <rect x="0" y="8" width="80" height="80" rx="18" fill="#ff8c00"/>
+  <path d="M22 30 h36 l-36 36 h36"
+        fill="none" stroke="#ffffff" stroke-width="10"
+        stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="100" y="62" font-family="Cantarell, 'DejaVu Sans', sans-serif"
+        font-size="54" font-weight="700" fill="#ffffff">Zynx</text>
+  <text x="103" y="86" font-family="Cantarell, 'DejaVu Sans', sans-serif"
+        font-size="18" font-weight="500" letter-spacing="7" fill="#c9c9c9">LINUX</text>
+</svg>

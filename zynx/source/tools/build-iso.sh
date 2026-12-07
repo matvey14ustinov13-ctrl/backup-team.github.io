@@ -3,15 +3,15 @@
 set -euo pipefail
 SRC="/mnt/c/MATEYKA/OPENCODE AI"
 DST=/root/zynx-src
-BUILD_ROOT=/root/arch-amdgpu/.build
-OUT_DIR=/root/arch-amdgpu/out
+BUILD_ROOT=/root/zynx-build
+OUT_DIR=/root/zynx-build/out
 
 rm -rf "$DST"
 mkdir -p "$DST"
-rsync -a --delete --exclude out --exclude .build "$SRC/" "$DST/"
+rsync -a --delete --exclude out --exclude .build --exclude .git "$SRC/" "$DST/"
 
 ls -l "$DST/installer/zynx-gui.c"
-grep -n '^gtk3$\|^zsh$\|^fish$' "$DST/profile/packages.x86_64"
+grep -n '^gtk3$\|^zsh$\|^fish$\|^cage$\|^zenity$' "$DST/profile/packages.x86_64"
 grep -n 'python' "$DST/profile/packages.x86_64" || true
 
 cd "$DST"

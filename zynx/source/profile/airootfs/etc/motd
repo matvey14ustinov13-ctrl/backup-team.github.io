@@ -1,10 +1,10 @@
 Welcome to Zynx Linux.
 
-  WARNING: the live tty1 root shell has no password. Use this medium only
-  on trusted hardware; the installer creates a normal user on the target.
+  This is the installation medium. The graphical installer starts
+  automatically on tty1. If it exits, run "zcage" to start it again.
 
-  sudo pacman -Syu          update the system
-  sudo pacman -S <package>  install a package
+  sudo pacman -Syu          update the medium (optional)
+  sudo pacman -S <package>  install a package (optional)
   zynx-update               graphical update helper
 
 Documentation: https://wiki.archlinux.org/

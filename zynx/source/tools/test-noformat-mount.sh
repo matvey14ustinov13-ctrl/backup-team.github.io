@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# shellcheck disable=SC2034  # variables are consumed by eval'd engine functions
 # Offline check of prepare_existing() (no-format mode) on a loop device.
 set -euo pipefail
 ENGINE="/mnt/c/MATEYKA/OPENCODE AI/profile/airootfs/usr/local/bin/zynx-install"

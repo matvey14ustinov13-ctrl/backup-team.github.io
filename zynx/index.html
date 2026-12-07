@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Zynx Linux — an offline Arch Linux installer with the Niri Wayland desktop, written in C + GTK3.">
+    <meta name="description" content="Zynx Linux — an offline Arch Linux installation medium with the Niri Wayland desktop, written in C + GTK3.">
     <title>Zynx Linux — Backup Team</title>
     <style>
         body {
@@ -86,17 +86,19 @@
 </head>
 <body>
     <header>
-        <h1>Zynx Linux <span class="badge">2026.11.30</span></h1>
-        <p>An offline Arch Linux installer with the Niri Wayland desktop, built by Backup Team.</p>
+        <h1>Zynx Linux <span class="badge">2026.12.07</span></h1>
+        <p>An offline Arch Linux installation medium with the Niri Wayland desktop, built by Backup Team.</p>
     </header>
 
     <main>
         <p>
-            Zynx Linux is an Arch-based live medium with a graphical installer written in
-            C + GTK3 (no Python, no terminal needed). The installer copies the live system
-            to the target disk, sets up GRUB and creates your user account. The live
-            session and the installed system use <strong>Niri</strong>, a tiling Wayland
-            compositor, with no display manager. The interface is in English.
+            Zynx Linux is an Arch-based installation medium with a graphical installer
+            written in C + GTK3 (no Python, no terminal needed). The installer copies
+            the medium's system to the target disk, sets up GRUB and creates your user
+            account. The medium itself has no live desktop and no live user: it boots
+            straight into the installer inside the Cage kiosk compositor. The installed
+            system uses <strong>Niri</strong>, a tiling Wayland compositor, with no
+            display manager. The interface is in English or Russian.
         </p>
 
         <a class="download" href="https://github.com/matvey14ustinov13-ctrl/backup-team.github.io/releases/latest">
@@ -107,11 +109,11 @@
         </a>
 
         <div class="note">
-            <strong>Release 2026.12.02.</strong> The current Niri build (30 November 2026,
-            ISO about 2.1 GiB) is published on GitHub as a single <strong>7z</strong> archive
-            (<code>zynx-2026.11.30-release.7z</code>) with the ISO, its SHA256 checksum and the
-            installation guides. A plain ZIP is larger than GitHub's 2 GiB per-file limit, so
-            7z is used. Verify the SHA256, then write the image to a USB drive
+            <strong>Release 2026.12.07.</strong> The current Niri build (7 December 2026,
+            ISO 2.04 GiB) is published on GitHub as a single <strong>7z</strong> archive
+            (<code>zynx-2026.12.07-release.7z</code>) with the ISO, its SHA256 checksum and
+            the installation guides. A plain ZIP is larger than GitHub's 2 GiB per-file
+            limit, so 7z is used. Verify the SHA256, then write the image to a USB drive
             (<code>sudo dd</code> or Rufus in DD mode).
         </div>
 
@@ -125,7 +127,19 @@
                 and package tools.</li>
             <li>Tiling key bindings: <code>Mod+T</code> terminal, <code>Mod+E</code> Files,
                 <code>Mod+F</code> Firefox, <code>Mod+D</code> launcher,
-                <code>Mod+I</code> installer, <code>Mod+Q</code> close window.</li>
+                <code>Mod+L</code> lock screen, <code>Mod+Q</code> close window.</li>
+            <li>Rounded windows with a focus ring, thin borders, soft shadows, gaps and
+                smooth animations.</li>
+            <li>Dark Catppuccin-style themes for <strong>foot</strong>, <strong>fuzzel</strong>
+                and <strong>yazi</strong>, <strong>Papirus</strong> icons, Lucide-based Zynx
+                icons and the <strong>JetBrains Mono Nerd Font</strong>.</li>
+            <li>Screen locking with <strong>swaylock</strong>; <strong>swayidle</strong> locks
+                after 5 minutes idle and before sleep, and powers the monitors off after 10.</li>
+            <li>Modern command-line tools: <code>ls</code> → <strong>eza</strong>,
+                <code>cat</code> → <strong>bat</strong>, <code>cd</code> → <strong>zoxide</strong>
+                (bash, zsh and fish).</li>
+            <li>Interface and installed system in <strong>English or Russian</strong>; other
+                locales (Chinese, Japanese, Korean, Brazilian Portuguese) are not shipped.</li>
             <li><strong>PipeWire + WirePlumber</strong> audio with PulseAudio, ALSA and
                 JACK compatibility, plus Bluetooth audio.</li>
             <li>Laptop support: <strong>UPower</strong> battery reporting and
@@ -145,7 +159,7 @@
             <li>Formatting is <strong>off by default</strong>; the installer shows the
                 layout it will use.</li>
             <li>Optional “Make Zynx the default boot entry” switch.</li>
-            <li>Magic SysRq enabled on the live medium and the installed system:
+            <li>Magic SysRq enabled on the installation medium and the installed system:
                 <code>Alt + SysRq</code>, then <code>R E I S U B</code>.</li>
         </ul>
 
@@ -158,17 +172,19 @@
         </ul>
 
         <h2>Download and extract</h2>
-        <p>The release is a <strong>single 7z archive</strong>
-           (<code>zynx-YYYY.MM.DD-release.7z</code>, about 2 GiB) that contains the ISO,
-           its SHA256 checksum, this guide (<code>README.md</code>) and a short
-           <code>INSTALL.txt</code>. A plain ZIP would be larger than GitHub's 2 GiB
-           limit for one file, so 7z is used. Open the archive with
+        <p>The ISO is larger than GitHub's 2 GiB per-asset limit, so the release is a
+           <strong>split 7z archive</strong> (<code>zynx-YYYY.MM.DD-release.7z.001</code>,
+           <code>.002</code>, …) that contains the ISO, its SHA256 checksum, this guide
+           (<code>README.md</code>), a short <code>INSTALL.txt</code> and
+           <code>SHA256SUMS.txt</code>. Download <strong>every part</strong> into one
+           folder, then extract the <code>.001</code> file with
            <a href="https://www.7-zip.org/">7-Zip</a> or WinRAR, or run:</p>
-<pre>7z x zynx-YYYY.MM.DD-release.7z          # Linux (package 7zip / p7zip-full)
-bsdtar -xf zynx-YYYY.MM.DD-release.7z    # alternative on Linux and macOS</pre>
-        <p>Older releases may still be split ZIP volumes (<code>.z01</code>,
-           <code>.z02</code>, … and <code>.zip</code>): download every part into one
-           folder and extract the <code>.zip</code> with 7-Zip or WinRAR.</p>
+<pre>7z x zynx-YYYY.MM.DD-release.7z.001          # Linux (package 7zip / p7zip-full)
+bsdtar -xf zynx-YYYY.MM.DD-release.7z.001    # alternative on Linux and macOS</pre>
+        <p>7-Zip, WinRAR and <code>7z x</code> read the remaining volumes automatically.
+           Some older releases are split ZIP volumes (<code>.z01</code>, <code>.z02</code>,
+           … and <code>.zip</code>): download every part into one folder and extract the
+           <code>.zip</code> with 7-Zip or WinRAR.</p>
 
         <h2>Verify and write to a USB drive</h2>
         <p>Check the image against the checksum from the archive:</p>
@@ -182,10 +198,9 @@ Get-FileHash .\zynx-YYYY.MM.DD-x86_64.iso -Algorithm SHA256   # PowerShell</pre>
         <h2>Install</h2>
         <ol>
             <li>Boot the medium (UEFI or BIOS) and choose <em>Zynx Linux</em>.</li>
-            <li>The live session logs in automatically as <code>zynx</code> and starts
-                the Niri desktop.</li>
-            <li>Start <em>Install Zynx Linux</em> from the desktop, or press
-                <code>Mod+I</code>.</li>
+            <li>The graphic installer starts automatically on tty1 inside the Cage kiosk
+                compositor. There is no live desktop and no live user. If it exits, run
+                <code>zcage</code> from the fallback root shell to start it again.</li>
             <li>Choose Niri Full, Niri Minimal or Console, the shell and the disk, then
                 create the user account.</li>
             <li>Set the root partition size and the swap file size; select whether Zynx
@@ -225,7 +240,7 @@ Get-FileHash .\zynx-YYYY.MM.DD-x86_64.iso -Algorithm SHA256   # PowerShell</pre>
     </main>
 
     <footer>
-        <p><a href="../">Backup Team</a> · <a href="https://github.com/matvey14ustinov13-ctrl">GitHub</a> · GPL v3 · build 2026.11.30</p>
+        <p><a href="../">Backup Team</a> · <a href="https://github.com/matvey14ustinov13-ctrl">GitHub</a> · GPL v3 · build 2026.12.07</p>
     </footer>
 </body>
 </html>

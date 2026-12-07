@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# shellcheck disable=SC2034  # variables are consumed by eval'd engine functions
 # Offline check of partition_disk(): four partitions, ext4 with 1% reserved
 # blocks, separate /home mounted at $MOUNT/home.
 set -euo pipefail

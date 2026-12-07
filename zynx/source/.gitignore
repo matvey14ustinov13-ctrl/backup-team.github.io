@@ -1,0 +1,7 @@
+/out/
+/.build/
+*.iso
+*.iso.sha256
+/tools/Rufus/
+/tools/rufus-*.exe
+__pycache__/

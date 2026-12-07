@@ -1,19 +1,31 @@
-ZYNX LINUX 1.0 - INSTALLATION GUIDE
-===================================
+ZYNX LINUX - INSTALLATION GUIDE
+===============================
 
 ARCHIVE CONTENTS
-  zynx-YYYY.MM.DD-x86_64.iso          live / installation image
+  zynx-YYYY.MM.DD-x86_64.iso          installation image
   zynx-YYYY.MM.DD-x86_64.iso.sha256   SHA256 checksum
   README.md                           full bilingual guide
   INSTALL.txt                         this file
+  SHA256SUMS.txt                      checksums of all archive files
 
-SPLIT ARCHIVE
-  The download is split into volumes: zynx-1.0-release.z01 (first) and
-  zynx-1.0-release.zip (last). Download all volumes into one folder.
-  Windows: 7-Zip or WinRAR -> open the .zip and extract (reads .z01 too).
-  Linux/macOS:
-      zip -s 0 zynx-1.0-release.zip --out zynx-1.0-full.zip
-      unzip zynx-1.0-full.zip
+SPLIT 7Z ARCHIVE
+  The ISO is larger than GitHub's 2 GiB per-asset limit, so the release is a
+  split 7z archive: zynx-YYYY.MM.DD-release.7z.001, .002, ...
+  Download EVERY part into one folder, then extract the .001 file.
+  Windows: 7-Zip or WinRAR -> open .001 -> Extract. Recent Windows 11 can
+           also open 7z in File Explorer.
+  Linux:   7z x zynx-YYYY.MM.DD-release.7z.001   (package 7zip / p7zip-full)
+           or: bsdtar -xf zynx-YYYY.MM.DD-release.7z.001
+  macOS:   7-Zip or Keka (open the .001 file).
+  Extract the ISO, README.md, INSTALL.txt, SHA256SUMS.txt and .sha256 into one
+  folder. 7-Zip, WinRAR and 7z x read the remaining volumes automatically.
+
+  Older releases may still be split ZIP volumes (zynx-1.0-release.z01, .z02, ...
+  and .zip). Download all parts into one folder, then:
+      Windows: 7-Zip or WinRAR -> open the .zip (reads .z01 too).
+      Linux/macOS:
+          zip -s 0 zynx-1.0-release.zip --out zynx-1.0-full.zip
+          unzip zynx-1.0-full.zip
 
 ENGLISH
 -------
@@ -21,23 +33,31 @@ ENGLISH
    Linux/macOS:  sha256sum -c zynx-YYYY.MM.DD-x86_64.iso.sha256
    Windows:      Get-FileHash .\zynx-YYYY.MM.DD-x86_64.iso -Algorithm SHA256
 
-2. WRITE TO USB (the USB drive will be erased)
+2. WRITE TO USB (USB drive of at least 4 GB; all data will be erased)
    Linux/macOS:  sudo dd if=zynx-YYYY.MM.DD-x86_64.iso of=/dev/sdX \
                       bs=8M status=progress oflag=sync
    Windows:      Rufus in DD mode, or balenaEtcher
 
 3. BOOT
    Open the firmware boot menu (F12/F11/Esc), select the USB drive and
-   choose "Zynx Linux". The live desktop logs in as user "zynx".
+   choose "Zynx Linux". The graphical installer starts automatically on tty1.
+   There is no live desktop and no live user.
 
 4. INSTALL
-   Start "Install Zynx Linux" on the desktop.
-   - Edition: XFCE Full, XFCE Minimal or Console; shell bash/zsh/fish.
+   The GTK3 installer opens by itself. If it exits, run "zcage" from the
+   fallback root shell to start it again.
+   - Installed desktop: Niri (tiling Wayland compositor, fuzzel launcher).
+   - Edition: Niri Full, Niri Minimal or Console; shell bash/zsh/fish.
+   - Apps: Firefox, foot terminal (JetBrains Mono Nerd Font), yazi (Files),
+     Celluloid, 7zip. Papirus icons; dark themes for foot, fuzzel and yazi.
+   - Keys (installed session): Mod+T terminal, Mod+E Files, Mod+F Firefox,
+     Mod+D launcher, Mod+L lock, Mod+Q close window.
+   - Screen locks after 5 minutes idle and before sleep (swaylock + swayidle).
    - Disk: "Format the disk" is OFF by default.
        OFF = keep the layout, reuse the existing Linux root, keep /home.
        ON  = new GPT: BIOS boot 1 MiB, ESP 512 MiB, root, /home.
    - User: name, password, optional root password, computer name.
-   - Settings: time zone, language (English), keyboard, root size,
+   - Settings: time zone, language (English or Russian), keyboard, root size,
      swap file 0/2/4/8 GiB, "Make Zynx the default boot entry".
    - Review: check the summary and partition plan, type the confirmation
      word, install.
@@ -45,17 +65,18 @@ ENGLISH
    Minimum disk: 12 GiB.
 
 5. AFTER INSTALLATION
-   Remove the USB drive and reboot. Log in with your account.
-   Administrative commands use sudo. Update with: sudo pacman -Syu
+   Remove the USB drive and reboot. Log in on tty1 with your account;
+   Niri starts automatically. Administrative commands use sudo.
+   Update with: sudo pacman -Syu
 
 EMERGENCY REBOOT
    If the system freezes, hold Alt and press SysRq, then R E I S U B
-   one key at a time. SysRq is enabled on the live medium and in the
+   one key at a time. SysRq is enabled on the medium and in the
    installed system.
 
 NOTES
-   - The installer and the installed system use English by default
-     (en_US.UTF-8).
+   - The installer and the installed system support English and Russian
+     (en_US.UTF-8 is the default, ru_RU.UTF-8 is selectable).
    - Installation is offline; no network is required.
    - Secure Boot must be disabled.
    - Source: https://github.com/matvey14ustinov13-ctrl/backup-team.github.io
@@ -67,40 +88,50 @@ NOTES
    Linux/macOS:  sha256sum -c zynx-YYYY.MM.DD-x86_64.iso.sha256
    Windows:      Get-FileHash .\zynx-YYYY.MM.DD-x86_64.iso -Algorithm SHA256
 
-2. ЗАПИСЬ НА USB (все данные на флешке будут стёрты)
+2. ЗАПИСЬ НА USB (флешка от 4 ГБ, все данные будут стёрты)
    Linux/macOS:  sudo dd if=zynx-YYYY.MM.DD-x86_64.iso of=/dev/sdX \
                       bs=8M status=progress oflag=sync
    Windows:      Rufus в режиме DD или balenaEtcher
 
 3. ЗАГРУЗКА
    Откройте меню загрузки (F12/F11/Esc), выберите USB и пункт
-   "Zynx Linux". Живой рабочий стол входит под пользователем "zynx".
+   "Zynx Linux". Графический установщик запускается автоматически на tty1.
+   Живого рабочего стола и live-пользователя нет.
 
 4. УСТАНОВКА
-   Запустите "Install Zynx Linux" на рабочем столе.
-   - Edition: XFCE Full, XFCE Minimal или Console; оболочка bash/zsh/fish.
+   Установщик GTK3 открывается сам. Если он завершился, выполните "zcage"
+   в запасной root-консоли, чтобы запустить его снова.
+   - Установленный рабочий стол: Niri (тайловый Wayland-композитор, fuzzel).
+   - Edition: Niri Full, Niri Minimal или Console; оболочка bash/zsh/fish.
+   - Программы: Firefox, терминал foot (JetBrains Mono Nerd Font), yazi
+     (Files), Celluloid, 7zip. Иконки Papirus; тёмные темы foot, fuzzel, yazi.
+   - Клавиши (установленная сессия): Mod+T терминал, Mod+E Files,
+     Mod+F Firefox, Mod+D лаунчер, Mod+L блокировка, Mod+Q закрыть окно.
+   - Экран блокируется через 5 минут простоя и перед сном (swaylock + swayidle).
    - Disk: "Format the disk" по умолчанию ВЫКЛЮЧЕН.
        ВЫКЛ = сохранить разметку, использовать существующий Linux-root,
               сохранить /home.
        ВКЛ  = новая GPT: BIOS boot 1 МиБ, ESP 512 МиБ, root, /home.
    - User: имя, пароль, необязательный пароль root, имя компьютера.
-   - Settings: часовой пояс, язык (английский), клавиатура, размер root,
-     swap-файл 0/2/4/8 ГиБ, "Сделать Zynx системой по умолчанию".
+   - Settings: часовой пояс, язык (английский или русский), клавиатура, размер
+     root, swap-файл 0/2/4/8 ГиБ, "Сделать Zynx системой по умолчанию".
    - Review: проверьте сводку и план разметки, введите слово
      подтверждения, установите.
 
    Минимальный диск: 12 ГиБ.
 
 5. ПОСЛЕ УСТАНОВКИ
-   Извлеките USB и перезагрузитесь. Войдите под своим пользователем.
-   Административные команды — через sudo. Обновление: sudo pacman -Syu
+   Извлеките USB и перезагрузитесь. Войдите на tty1 под своим пользователем;
+   Niri запустится автоматически. Административные команды — через sudo.
+   Обновление: sudo pacman -Syu
 
 АВАРИЙНАЯ ПЕРЕЗАГРУЗКА
    При зависании зажмите Alt и нажмите SysRq, затем по одной клавише
-   R E I S U B. SysRq включён на живом носителе и в системе.
+   R E I S U B. SysRq включён на носителе и в системе.
 
 ПРИМЕЧАНИЯ
-   - Установщик и система по умолчанию на английском (en_US.UTF-8).
+   - Установщик и система поддерживают английский и русский (по умолчанию
+     en_US.UTF-8, доступен ru_RU.UTF-8).
    - Установка офлайн, сеть не требуется.
    - Secure Boot должен быть отключён.
    - Исходники: https://github.com/matvey14ustinov13-ctrl/backup-team.github.io

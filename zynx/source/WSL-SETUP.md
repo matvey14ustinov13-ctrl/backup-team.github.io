@@ -28,20 +28,22 @@ wsl -d archlinux
 
 ```bash
 pacman -Syu --noconfirm
-cp -a "/mnt/c/MATEYKA/OPENCODE AI" ~/arch-amdgpu
-cd ~/arch-amdgpu
-bash build-arch-amdgpu-shell.sh
+cd "/mnt/c/MATEYKA/OPENCODE AI"
+bash tools/build-iso.sh
 ```
+
+Скрипт копирует исходники в `/root/zynx-src` (ext4), собирает ISO в
+`/root/zynx-build/out/` и ставит недостающие пакеты хоста сам.
 
 ## 3. Важно
 
-- Собирай **только в `~/arch-amdgpu`**, не в `/mnt/c/...`. Сборка ядра на 9p-
+- Собирай **только в `/root/zynx-src`**, не в `/mnt/c/...`. Сборка ядра на 9p-
   файловой системе Windows идёт очень медленно и может ломаться на правах.
 - RAM в WSL ограничена через `C:\Users\Андрей\.wslconfig`:
   `memory=24GB`, `processors=32`, `swap=8GB`. После изменения:
   `wsl --shutdown`.
-- ISO появится в `~/arch-amdgpu/out/`. Скопировать на Windows:
-  `cp ~/arch-amdgpu/out/*.iso "/mnt/c/MATEYKA/OPENCODE AI/out/"`.
+- ISO появится в `/root/zynx-build/out/`. Скопировать на Windows:
+  `cp /root/zynx-build/out/*.iso "/mnt/c/MATEYKA/OPENCODE AI/out/"`.
 - `mkarchiso` официально не поддерживает WSL. Если `arch-chroot`/`mount`
   упрётся в ограничения WSL2, fallback — Arch в VirtualBox/VM
   (ISO `C:\MATEYKA\archlinux-2026.11.01-x86_64.iso` уже есть).

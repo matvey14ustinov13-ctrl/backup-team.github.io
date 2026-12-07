@@ -1,7 +1,11 @@
 #!/usr/bin/env bash
 # Verify the built ISO: sha256, partitions/boot layout, squashfs contents.
 set -euo pipefail
-ISO="${1:-/root/arch-amdgpu/out/zynx-2026.11.19-x86_64.iso}"
+ISO="${1:-}"
+if [[ -z "$ISO" ]]; then
+    ISO="$(ls -t /root/zynx-build/out/zynx-*-x86_64.iso \
+                  /root/arch-amdgpu/out/zynx-*-x86_64.iso 2>/dev/null | head -1)"
+fi
 MNT=/tmp/zynx-iso-mnt
 SFS=/tmp/zynx-sfs-mnt
 
@@ -31,7 +35,7 @@ file "$SFS/usr/local/bin/zynx-gui"
 ls -l "$SFS/usr/local/bin/zynx-gui"
 test -x "$SFS/usr/local/bin/zynx-gui" && echo "zynx-gui executable: yes"
 
-echo "== sysrq live config =="
+echo "== sysrq config =="
 cat "$SFS/etc/sysctl.d/90-zynx-sysrq.conf"
 
 echo "== shells =="

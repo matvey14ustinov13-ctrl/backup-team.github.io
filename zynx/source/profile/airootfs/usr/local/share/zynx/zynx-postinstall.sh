@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ============================================================================
 # zynx-postinstall - runs inside the target chroot.
-# The live installer copies this file to /root/zynx-postinstall.sh and runs it
+# The installer copies this file to /root/zynx-postinstall.sh and runs it
 # with arch-chroot.  All values come from /root/zynx-install.env.
 # ============================================================================
 set -Eeuo pipefail
@@ -39,7 +39,8 @@ esac
 [[ "$SWAP_GIB" =~ ^[0-9]+$ ]] || die "Invalid swap size in $ENV_FILE: $SWAP_GIB"
 
 # Remove optional packages from the image-copy install.  A missing package is
-# not an error (the live image may not contain every optional application).
+# not an error (the installation medium may not contain every optional
+# application).
 remove_pkgs() {
     local pkg
     local -a installed=()
@@ -55,9 +56,10 @@ remove_pkgs() {
 log "Configuring installed system on $TARGET_DISK (edition=$EDITION shell=$SHELL_BIN)"
 
 # ---------------------------------------------------------------------------
-# Remove live-only units and the live marker.
+# Remove installer-only files from the copied medium.
 # ---------------------------------------------------------------------------
-rm -f /etc/zynx-live
+rm -f /etc/zynx-live /etc/zynx-installer
+rm -f /root/.bash_profile /usr/local/bin/zcage
 rm -f /etc/systemd/system/etc-pacman.d-gnupg.mount
 rm -f /etc/systemd/system/pacman-init.service
 rm -f /etc/systemd/system/multi-user.target.wants/pacman-init.service
@@ -65,42 +67,37 @@ rm -f /etc/ssh/sshd_config.d/10-archiso.conf 2>/dev/null || true
 rm -rf /etc/systemd/system/cloud-init.target.wants 2>/dev/null || true
 
 # ---------------------------------------------------------------------------
-# Edition: the installer copies the live image, so Minimal and Console are
-# produced by removing the optional components from the target.
+# Edition: the installer copies the medium's root filesystem, so Minimal and
+# Console are produced by removing the optional components from the target.
 # ---------------------------------------------------------------------------
 MINIMAL_PKGS=(
-    libreoffice-fresh libreoffice-fresh-ru gimp vlc celluloid mpv evince
-    galculator xfburn parole ristretto simple-scan
-    hunspell hunspell-en_us hunspell-ru hyphen hyphen-en libmythes mythes-en
+    celluloid
 )
 DESKTOP_PKGS=(
-    lightdm lightdm-gtk-greeter accountsservice polkit-gnome gnome-keyring
-    xfce4-session xfce4-panel xfce4-settings xfce4-appfinder xfce4-terminal
-    xfce4-power-manager xfce4-notifyd xfce4-screensaver xfce4-screenshooter
-    xfce4-taskmanager xfce4-whiskermenu-plugin xfce4-clipman-plugin
-    xfce4-pulseaudio-plugin xfce4-sensors-plugin xfce4-xkb-plugin
-    xfwm4 xfdesktop xfconf thunar thunar-volman thunar-archive-plugin
-    thunar-media-tags-plugin tumbler exo garcon mousepad firefox
-    firefox-i18n-ru file-roller geany gnome-disk-utility gparted gufw blueman
-    network-manager-applet xdg-desktop-portal xdg-desktop-portal-gtk
-    materia-gtk-theme papirus-icon-theme gnome-themes-extra adwaita-icon-theme
-    hicolor-icon-theme
-    xorg-server xorg-xinit xorg-xrandr xorg-xinput xorg-xset xorg-xrdb
-    xorg-xmodmap xorg-xhost xf86-video-amdgpu xf86-video-ati
-    xf86-video-intel xf86-video-nouveau xf86-video-vesa
+    niri foot yazi fuzzel swaybg celluloid
+    polkit accountsservice
+    xdg-desktop-portal xdg-desktop-portal-gtk
+    gvfs gvfs-mtp gvfs-smb gvfs-nfs
+    firefox firefox-i18n-ru
+    swaylock swayidle papirus-icon-theme
 )
 case "$EDITION" in
     full)
-        log "Edition: XFCE Full"
+        log "Edition: Niri Full"
         ;;
     minimal)
-        log "Edition: XFCE Minimal - removing optional applications"
+        log "Edition: Niri Minimal - removing optional applications"
         remove_pkgs "${MINIMAL_PKGS[@]}"
+        if [[ -f /etc/xdg/mimeapps.list ]]; then
+            sed -i '/=celluloid\.desktop$/d; /=io\.github\.celluloid_player\.Celluloid\.desktop$/d' \
+                /etc/xdg/mimeapps.list
+        fi
         ;;
     console)
         log "Edition: Console - removing the graphical desktop"
         remove_pkgs "${MINIMAL_PKGS[@]}" "${DESKTOP_PKGS[@]}"
-        systemctl disable lightdm.service >/dev/null 2>&1 || true
+        rm -f /usr/share/applications/yazi.desktop
+        rm -f /etc/xdg/mimeapps.list
         systemctl set-default multi-user.target >/dev/null
         ;;
 esac
@@ -115,14 +112,9 @@ log "Removing mkinitcpio-archiso from the target"
 pacman -R --noconfirm mkinitcpio-archiso >/dev/null 2>&1 || true
 
 # ---------------------------------------------------------------------------
-# Replace the live user with the user chosen in the installer.
+# Create the user chosen in the installer.
 # ---------------------------------------------------------------------------
 log "Creating user $USERNAME"
-userdel zynx >/dev/null 2>&1 || true
-groupdel zynx >/dev/null 2>&1 || true
-sed -i '/^zynx:/d' /etc/passwd /etc/shadow /etc/group /etc/gshadow 2>/dev/null || true
-rm -rf /home/zynx
-
 if getent passwd "$USERNAME" >/dev/null 2>&1; then
     die "User $USERNAME already exists in the target"
 fi
@@ -135,20 +127,28 @@ done
 echo "$USERNAME:$USER_PASSWORD" | chpasswd
 passwd -u "$USERNAME" >/dev/null 2>&1 || true
 
-# Root password is optional.  If it was left blank, lock root and let the
-# first-boot helper offer to set one later.
+# Give the new user a working Niri session even when the home directory
+# already existed (useradd only copies /etc/skel into a fresh home).
+if [[ "$EDITION" != console && -d /etc/skel/.config/niri ]]; then
+    install -d -m 0755 "/home/$USERNAME/.config"
+    cp -a /etc/skel/.config/. "/home/$USERNAME/.config/"
+    for f in .bash_profile .zprofile .bashrc .zshrc; do
+        [[ -f "/etc/skel/$f" ]] && cp -a "/etc/skel/$f" "/home/$USERNAME/$f"
+    done
+    chown -R "$USERNAME:$USERNAME" "/home/$USERNAME/.config" \
+        "/home/$USERNAME/.bash_profile" "/home/$USERNAME/.zprofile" \
+        "/home/$USERNAME/.bashrc" "/home/$USERNAME/.zshrc" 2>/dev/null || true
+fi
+
+# Root password is optional.  If it was left blank, lock root; the user can
+# set one later with `sudo passwd root`.
 if [[ -n "$ROOT_PASSWORD" ]]; then
     echo "root:$ROOT_PASSWORD" | chpasswd
-    rm -f /var/lib/zynx/firstboot
 else
     passwd -l root >/dev/null 2>&1 || true
-    install -d -m 0755 /var/lib/zynx
-    : > /var/lib/zynx/firstboot
-    chmod 0644 /var/lib/zynx/firstboot
 fi
 
 install -d -m 0755 /etc/sudoers.d
-rm -f /etc/sudoers.d/10-zynx-live
 printf '%%wheel ALL=(ALL:ALL) ALL\n' > /etc/sudoers.d/10-wheel
 chmod 0440 /etc/sudoers.d/10-wheel
 chown root:root /etc/sudoers.d/10-wheel
@@ -189,20 +189,19 @@ EndSection
 EOF
 
 # ---------------------------------------------------------------------------
-# Disable the live autologin and show the LightDM greeter on the installed
-# system.  The Console edition has no display manager at all.
+# The installed system has no display manager: the user logs in on tty1 and
+# the shell profile starts niri-session.  Disable the medium's root autologin.
 # ---------------------------------------------------------------------------
-rm -f /etc/lightdm/lightdm.conf.d/50-zynx-autologin.conf
-if [[ "$EDITION" != console ]]; then
-    install -d -m 0755 /etc/lightdm/lightdm.conf.d
-    cat > /etc/lightdm/lightdm.conf.d/50-zynx.conf <<'EOF'
-[Seat:*]
-greeter-session=lightdm-gtk-greeter
-user-session=xfce
-EOF
-fi
 rm -f /etc/systemd/system/getty@tty1.service.d/autologin.conf
 rmdir /etc/systemd/system/getty@tty1.service.d 2>/dev/null || true
+if [[ "$EDITION" == console ]]; then
+    rm -rf /etc/niri /usr/share/niri 2>/dev/null || true
+    rm -f /usr/share/applications/yazi.desktop
+    systemctl set-default multi-user.target >/dev/null
+else
+    systemctl enable getty@tty1.service >/dev/null 2>&1 || true
+    systemctl set-default graphical.target >/dev/null 2>&1 || true
+fi
 
 # ---------------------------------------------------------------------------
 # Pacman keyring for the installed system.
@@ -214,7 +213,7 @@ pacman-key --populate archlinux >/dev/null
 
 # ---------------------------------------------------------------------------
 # Magic SysRq: allow the safe emergency reboot sequence (Alt+SysRq R E I S U B)
-# on both the live medium and the installed system.
+# on both the installation medium and the installed system.
 # ---------------------------------------------------------------------------
 install -d -m 0755 /etc/sysctl.d
 cat > /etc/sysctl.d/90-zynx-sysrq.conf <<'EOF'
@@ -252,13 +251,23 @@ setup_swap
 # ---------------------------------------------------------------------------
 SERVICES=(
     NetworkManager.service bluetooth.service ufw.service avahi-daemon.service
-    cups.socket systemd-timesyncd.service fstrim.timer
+    cups.socket systemd-timesyncd.service fstrim.timer upower.service
 )
 if [[ "$EDITION" != console ]]; then
-    SERVICES+=(lightdm.service)
+    SERVICES+=(getty@tty1.service)
 fi
 systemctl enable "${SERVICES[@]}" >/dev/null
 systemctl disable sshd.service >/dev/null 2>&1 || true
+
+# Per-user audio/secret services for the installed Niri session.  The medium
+# already carries these global symlinks (customize_airootfs.sh enables them),
+# but re-running the command here keeps the target correct even when an
+# existing system is updated with --no-format.
+if [[ "$EDITION" != console ]]; then
+    for unit in pipewire.socket pipewire-pulse.socket wireplumber.service; do
+        systemctl --global enable "$unit" >/dev/null 2>&1 || true
+    done
+fi
 if [[ "$EDITION" == console ]]; then
     systemctl set-default multi-user.target >/dev/null
 else
@@ -284,16 +293,16 @@ rm -f /etc/mkinitcpio.conf.install
 rm -rf /etc/mkinitcpio.conf.d
 mkinitcpio -P
 [[ -s /boot/vmlinuz-linux ]] || \
-    die "Missing /boot/vmlinuz-linux; the installer must copy the kernel from the live medium."
+    die "Missing /boot/vmlinuz-linux; the installer must copy the kernel from the installation medium."
 [[ -s /boot/initramfs-linux.img ]] || die "mkinitcpio did not create /boot/initramfs-linux.img."
 
 # ---------------------------------------------------------------------------
 # Boot loader: install GRUB for both BIOS and UEFI.  A formatted target always
 # gets a 1 MiB BIOS boot partition and a 512 MiB ESP, so it can boot either
-# way regardless of how the live medium was started.  In --no-format mode the
-# existing layout is reused and only the boot loaders that fit are written.
-# The removable UEFI copy makes the target bootable as a USB stick even when
-# NVRAM is unavailable.
+# way regardless of how the installation medium was started.  In --no-format
+# mode the existing layout is reused and only the boot loaders that fit are
+# written.  The removable UEFI copy makes the target bootable as a USB stick
+# even when NVRAM is unavailable.
 # ---------------------------------------------------------------------------
 log "Installing GRUB for BIOS"
 boot_ok=0

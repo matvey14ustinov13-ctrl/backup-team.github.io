@@ -2,16 +2,19 @@
 # ============================================================================
 # build-arch-amdgpu-shell.sh
 #
-# One-shot builder for the Zynx Linux ISO:
-#   * XFCE desktop on top of Arch Linux;
+# One-shot builder for the Zynx Linux installation ISO:
+#   * an install-only medium: boots straight into the graphical installer
+#     inside the Cage kiosk compositor (no live desktop, no live user);
+#   * the Niri desktop is installed into the target system and used on first
+#     boot of the installed system;
 #   * the official Arch 'linux' kernel (linux-headers + DKMS work out of the
 #     box, and external modules can be built normally);
 #   * native AMDGPU support for RDNA4 / Radeon RX 9070 XT plus Intel/NVIDIA
 #     fallback drivers;
-#   * Firefox, LibreOffice, VLC/mpv, fonts, printing, Bluetooth, SSH, rsync,
-#     tmux, UFW, multilib, archinstall and a graphical Zynx installer;
-#   * Zynx-branded BIOS syslinux + UEFI systemd-boot;
-#   * bash as the login shell on tty1 (no custom C++ shell anywhere).
+#   * Firefox, foot terminal, yazi file manager, Celluloid media player, 7zip,
+#     fonts, printing, Bluetooth, SSH, rsync, tmux, UFW, multilib and
+#     a graphical Zynx installer;
+#   * Zynx-branded BIOS syslinux + UEFI systemd-boot.
 #
 # RUN ON ARCH LINUX x86_64, AS ROOT:
 #   sudo bash build-arch-amdgpu-shell.sh
@@ -25,9 +28,10 @@
 #
 # NOTES
 #   * The ISO is never padded. Its real size is printed at the end.
-#   * The live medium auto-logs in as the unprivileged user "zynx" on XFCE
-#     and as root on tty1.  The installer creates a normal user and asks for
-#     an optional root password on the target system.
+#   * The medium boots into the installer automatically; if the installer
+#     exits, a root shell on tty1 lets you relaunch it with "zcage".
+#   * The installer creates a normal user and asks for an optional root
+#     password on the target system; Niri starts on tty1 on first boot.
 #   * Firefox is a regular pacman package, so `pacman -Syu` updates it.
 # ============================================================================
 
@@ -132,7 +136,7 @@ fi
 
 for cmd in \
     pacman mkarchiso bsdtar mksquashfs xorriso mkfs.fat mmd mcopy cpio \
-    zstd xz fc-match; do
+    zstd xz fc-match curl sha256sum; do
     command -v "$cmd" >/dev/null 2>&1 || die "Required command not found after dependency check: $cmd"
 done
 
@@ -143,13 +147,12 @@ for file in \
     "$PROFILE_SRC/profiledef.sh" \
     "$PROFILE_SRC/packages.x86_64" \
     "$PROFILE_SRC/pacman.conf" \
-    "$PROFILE_SRC/airootfs/etc/mkinitcpio.conf.d/zynx-live.conf" \
+    "$PROFILE_SRC/airootfs/etc/mkinitcpio.conf.d/zynx-medium.conf" \
     "$PROFILE_SRC/airootfs/etc/mkinitcpio.conf.install" \
     "$PROFILE_SRC/airootfs/etc/sysctl.d/90-zynx-sysrq.conf" \
     "$PROFILE_SRC/airootfs/root/customize_airootfs.sh" \
     "$PROFILE_SRC/airootfs/usr/local/bin/zynx-install" \
     "$PROJECT_DIR/installer/zynx-gui.c" \
-    "$PROFILE_SRC/airootfs/usr/local/bin/zynx-firstboot" \
     "$PROFILE_SRC/airootfs/usr/local/bin/zynx-update" \
     "$PROFILE_SRC/airootfs/usr/local/share/zynx/zynx-postinstall.sh" \
     "$PROFILE_SRC/syslinux/splash.png" \
@@ -160,7 +163,6 @@ done
 for script in \
     "$PROFILE_SRC/airootfs/root/customize_airootfs.sh" \
     "$PROFILE_SRC/airootfs/usr/local/bin/zynx-install" \
-    "$PROFILE_SRC/airootfs/usr/local/bin/zynx-firstboot" \
     "$PROFILE_SRC/airootfs/usr/local/bin/zynx-update" \
     "$PROFILE_SRC/airootfs/usr/local/share/zynx/zynx-postinstall.sh"; do
     bash -n "$script" || die "Syntax error in $script"
@@ -215,7 +217,7 @@ done
 
 for pkg in \
     base base-devel linux linux-headers linux-firmware mkinitcpio mkinitcpio-archiso \
-    xfce4-session lightdm lightdm-gtk-greeter firefox libreoffice-fresh \
+    niri foot yazi fuzzel swaybg celluloid firefox cage zenity \
     networkmanager bluez openssh rsync tmux ufw dkms zsh fish; do
     grep -Fxq "$pkg" < <(printf '%s\n' "${PKGS[@]}") || \
         die "packages.x86_64 is missing required package: $pkg"
@@ -257,6 +259,12 @@ rm -f "$BUILD_PROFILE/airootfs/usr/local/bin/Installation_guide" \
       "$BUILD_PROFILE/airootfs/usr/local/bin/livecd-sound"
 rm -rf "$BUILD_PROFILE/airootfs/usr/local/share/livecd-sound"
 
+# The medium has no desktop session: root is auto-logged in on tty1 and
+# customize_airootfs.sh starts the installer inside Cage from /root/.bash_profile.
+# Drop the releng autologin first so our override is the only one.
+rm -f "$BUILD_PROFILE/airootfs/etc/systemd/system/getty@tty1.service.d/autologin.conf"
+rmdir "$BUILD_PROFILE/airootfs/etc/systemd/system/getty@tty1.service.d" 2>/dev/null || true
+
 # Do not start live-only or unrelated services.
 for unit in \
     ModemManager.service choose-mirror.service hv_fcopy_daemon.service \
@@ -282,12 +290,12 @@ rm -f "$BUILD_PROFILE/airootfs/etc/systemd/system/livecd-alsa-unmuter.service"
 # ---------------------------------------------------------------------------
 log "Applying Zynx branding to the boot menus..."
 while IFS= read -r -d '' file; do
-    sed -i 's/Arch Linux/Zynx Linux/g; s/install medium/live medium/g' "$file"
+    sed -i 's/Arch Linux/Zynx Linux/g' "$file"
 done < <(find "$BUILD_PROFILE/efiboot" "$BUILD_PROFILE/syslinux" \
     "$BUILD_PROFILE/grub" "$BUILD_PROFILE/boot/grub" -type f \
     \( -name '*.conf' -o -name '*.cfg' \) -print0 2>/dev/null || true)
 
-log "Generating the orange tty1 splash..."
+log "Generating the orange installer splash..."
 # The 'filesystem' package owns /etc/issue and installs its own copy during
 # pacstrap, so keep the Zynx splash in an unowned file as well and let
 # customize_airootfs.sh restore it after the packages are installed.
@@ -299,9 +307,8 @@ install -d -m 0755 "$(dirname -- "$ISSUE_FILE")"
     cat "$SPLASH_SRC"
     printf '\033[0m\n'
     printf '\033[1;33m             Zynx Linux\033[0m\n'
-    printf '\033[0;37m   Arch-based  |  XFCE  |  AMD Radeon ready\033[0m\n'
-    printf '\033[1;31m   WARNING: the live tty1 root shell has no password.\033[0m\n'
-    printf '\033[0;37m   Use this medium only on trusted hardware.\033[0m\n\n'
+    printf '\033[0;37m   Arch-based  |  Niri  |  AMD Radeon ready\033[0m\n'
+    printf '\033[0;37m   Graphical installer: tty1\033[0m\n\n'
 } >"$ISSUE_FILE"
 cp -f "$ISSUE_FILE" "$BUILD_PROFILE/airootfs/etc/issue"
 chmod 0644 "$ISSUE_FILE" "$BUILD_PROFILE/airootfs/etc/issue"
@@ -323,9 +330,34 @@ FONT_REG="$(fc-match -f '%{file}\n' 'DejaVu Sans' 2>/dev/null | head -n1 || true
     -font "$FONT_BOLD" -pointsize 78 -fill '#ff8c00' \
     -gravity center -annotate +0+238 'ZYNX LINUX' \
     -font "$FONT_REG" -pointsize 27 -fill '#e8c9a0' \
-    -gravity center -annotate +0+305 'Arch-based  •  XFCE  •  AMD Radeon ready' \
+    -gravity center -annotate +0+305 'Arch-based  •  Niri  •  AMD Radeon ready' \
     "$WALLPAPER_DIR/zynx-wallpaper.png"
 chmod 0644 "$WALLPAPER_DIR/zynx-wallpaper.png"
+
+# 7zip is the archive engine; PeaZip is intentionally not installed.
+
+# System-wide default applications: Firefox for the web, foot for text,
+# Celluloid for audio/video.
+install -d -m 0755 "$BUILD_PROFILE/airootfs/etc/xdg"
+cat > "$BUILD_PROFILE/airootfs/etc/xdg/mimeapps.list" <<'EOF'
+[Default Applications]
+text/plain=foot.desktop
+text/markdown=foot.desktop
+text/html=firefox.desktop
+x-scheme-handler/http=firefox.desktop
+x-scheme-handler/https=firefox.desktop
+video/mp4=io.github.celluloid_player.Celluloid.desktop
+video/x-matroska=io.github.celluloid_player.Celluloid.desktop
+video/webm=io.github.celluloid_player.Celluloid.desktop
+video/x-msvideo=io.github.celluloid_player.Celluloid.desktop
+video/mpeg=io.github.celluloid_player.Celluloid.desktop
+audio/mpeg=io.github.celluloid_player.Celluloid.desktop
+audio/ogg=io.github.celluloid_player.Celluloid.desktop
+audio/flac=io.github.celluloid_player.Celluloid.desktop
+audio/x-wav=io.github.celluloid_player.Celluloid.desktop
+audio/mp4=io.github.celluloid_player.Celluloid.desktop
+EOF
+chmod 0644 "$BUILD_PROFILE/airootfs/etc/xdg/mimeapps.list"
 
 # ---------------------------------------------------------------------------
 # Compile the graphical installer (C + GTK3, one binary, no Python).
@@ -348,17 +380,13 @@ chmod 0755 "$GUI_BIN"
 chmod 0755 "$BUILD_PROFILE/airootfs/root/customize_airootfs.sh" \
     "$BUILD_PROFILE/airootfs/usr/local/bin/zynx-install" \
     "$BUILD_PROFILE/airootfs/usr/local/bin/zynx-gui" \
-    "$BUILD_PROFILE/airootfs/usr/local/bin/zynx-firstboot" \
     "$BUILD_PROFILE/airootfs/usr/local/bin/zynx-update" \
     "$BUILD_PROFILE/airootfs/usr/local/share/zynx/zynx-postinstall.sh"
-chmod 0440 "$BUILD_PROFILE/airootfs/etc/sudoers.d/10-zynx-live"
 chmod 0644 "$BUILD_PROFILE/airootfs/etc/issue.zynx" \
     "$BUILD_PROFILE/airootfs/etc/issue" \
     "$BUILD_PROFILE/airootfs/etc/os-release" \
-    "$BUILD_PROFILE/airootfs/etc/mkinitcpio.conf.d/zynx-live.conf" \
-    "$BUILD_PROFILE/airootfs/etc/lightdm/lightdm.conf.d/50-zynx-autologin.conf" \
-    "$BUILD_PROFILE/airootfs/etc/lightdm/lightdm-gtk-greeter.conf" \
-    "$BUILD_PROFILE/airootfs/etc/xdg/autostart/zynx-firstboot.desktop" \
+    "$BUILD_PROFILE/airootfs/etc/mkinitcpio.conf.d/zynx-medium.conf" \
+    "$BUILD_PROFILE/airootfs/etc/xdg/mimeapps.list" \
     "$BUILD_PROFILE/airootfs/usr/share/applications/zynx-install.desktop" \
     "$BUILD_PROFILE/airootfs/usr/share/applications/zynx-update.desktop"
 
@@ -371,14 +399,14 @@ grep -Eq '^iso_name="zynx"' "$BUILD_PROFILE/profiledef.sh" || \
     die "profiledef.sh must set iso_name=\"zynx\"."
 grep -Eq '^\[multilib\]' "$BUILD_PROFILE/pacman.conf" || \
     die "pacman.conf must enable [multilib]."
-LIVE_INITRAMFS_CONF="$BUILD_PROFILE/airootfs/etc/mkinitcpio.conf.d/zynx-live.conf"
+LIVE_INITRAMFS_CONF="$BUILD_PROFILE/airootfs/etc/mkinitcpio.conf.d/zynx-medium.conf"
 grep -Eq '^HOOKS=.*[[:space:](]archiso[[:space:])]' "$LIVE_INITRAMFS_CONF" || \
-    die "The live mkinitcpio drop-in must include the archiso hook."
+    die "The installation-medium mkinitcpio drop-in must include the archiso hook."
 if grep -Eq '^HOOKS=.*archiso' "$BUILD_PROFILE/airootfs/etc/mkinitcpio.conf.install"; then
     die "mkinitcpio.conf.install must not contain archiso hooks."
 fi
 grep -Eq '^MODULES=.*amdgpu' "$LIVE_INITRAMFS_CONF" || \
-    die "The live mkinitcpio drop-in must load amdgpu."
+    die "The installation-medium mkinitcpio drop-in must load amdgpu."
 
 # ---------------------------------------------------------------------------
 # Build the ISO
@@ -406,7 +434,12 @@ SIZE_BYTES="$(stat -c %s "$ISO_PATH")"
 SIZE_MIB=$((SIZE_BYTES / 1024 / 1024))
 SIZE_GIB="$(awk -v b="$SIZE_BYTES" 'BEGIN {printf "%.2f", b / 1024 / 1024 / 1024}')"
 
-sha256sum "$ISO_PATH" >"$ISO_PATH.sha256"
+# Record the checksum with the bare file name so the .sha256 file stays valid
+# when the ISO and the checksum are copied to another machine (Windows, USB).
+(
+    cd "$(dirname "$ISO_PATH")"
+    sha256sum "$(basename "$ISO_PATH")" >"$(basename "$ISO_PATH").sha256"
+)
 
 printf '\n============================================================\n'
 printf 'Zynx Linux ISO: %s\n' "$ISO_PATH"

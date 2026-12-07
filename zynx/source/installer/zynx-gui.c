@@ -1,9 +1,10 @@
 /* ============================================================================
  * zynx-gui - graphical front-end for zynx-install.
  *
- * C + GTK3, no Python and no terminal window.  Runs as the live desktop user;
- * the privileged engine (/usr/local/bin/zynx-install --auto ...) is started
- * through "sudo -n" (passwordless on the live medium) or pkexec.
+ * C + GTK3, no Python and no terminal window.  Runs as root inside the Cage
+ * kiosk on the installation medium; the privileged engine
+ * (/usr/local/bin/zynx-install --auto ...) is started directly.  The sudo and
+ * pkexec paths are kept for running it from an installed system.
  *
  * Engine progress: /run/zynx-install.status (line 1 percent, line 2 text).
  * Engine log:      /var/log/zynx-install.log
@@ -485,7 +486,7 @@ static GtkWidget *build_welcome(App *a)
     gtk_box_pack_start(GTK_BOX(page), sub, FALSE, FALSE, 4);
 
     GtkWidget *desc = gtk_label_new(
-        "A clean Arch Linux system with the XFCE desktop.\n"
+        "A clean Arch Linux system with the Niri desktop.\n"
         "Pick an edition, a disk and a few options — the installer\n"
         "does the rest offline.");
     gtk_label_set_justify(GTK_LABEL(desc), GTK_JUSTIFY_CENTER);
@@ -553,14 +554,14 @@ static GtkWidget *build_edition(App *a)
     gtk_list_box_set_selection_mode(GTK_LIST_BOX(a->edition_list),
                                     GTK_SELECTION_SINGLE);
     gtk_list_box_insert(GTK_LIST_BOX(a->edition_list),
-                        edition_row("full", "XFCE Full",
-                                    "Complete desktop: Firefox, LibreOffice, GIMP, VLC, "
-                                    "printing and media support."),
+                        edition_row("full", "Niri Full",
+                                    "Minimal Niri desktop: Firefox, foot terminal, "
+                                    "yazi file manager and Celluloid media player."),
                         -1);
     gtk_list_box_insert(GTK_LIST_BOX(a->edition_list),
-                        edition_row("minimal", "XFCE Minimal",
-                                    "XFCE with essential applications only — no office, "
-                                    "graphics or media suites."),
+                        edition_row("minimal", "Niri Minimal",
+                                    "Niri with Firefox, the terminal and yazi only — "
+                                    "no media player."),
                         -1);
     gtk_list_box_insert(GTK_LIST_BOX(a->edition_list),
                         edition_row("console", "Console",
@@ -763,18 +764,7 @@ static GtkWidget *build_settings(App *a)
     a->locale_combo = gtk_combo_box_text_new();
     struct { const gchar *id, *name; } locales[] = {
         {"en_US.UTF-8", "English (United States)"},
-        {"en_GB.UTF-8", "English (United Kingdom)"},
-        {"de_DE.UTF-8", "Deutsch"},
-        {"fr_FR.UTF-8", "Français"},
-        {"es_ES.UTF-8", "Español"},
-        {"it_IT.UTF-8", "Italiano"},
-        {"pt_BR.UTF-8", "Português (Brasil)"},
-        {"pl_PL.UTF-8", "Polski"},
         {"ru_RU.UTF-8", "Русский"},
-        {"uk_UA.UTF-8", "Українська"},
-        {"tr_TR.UTF-8", "Türkçe"},
-        {"zh_CN.UTF-8", "中文"},
-        {"ja_JP.UTF-8", "日本語"},
     };
     for (guint i = 0; i < G_N_ELEMENTS(locales); i++)
         gtk_combo_box_text_append(GTK_COMBO_BOX_TEXT(a->locale_combo),
@@ -1714,56 +1704,56 @@ static void on_next(GtkButton *btn, gpointer data)
 /* CSS                                                                       */
 /* ------------------------------------------------------------------------- */
 static const gchar *CSS =
-    "window, .background { background-color: #0e0f12; color: #e8e8ea; }\n"
-    "headerbar { background-color: #0e0f12; background-image: none;"
-    " border-bottom: 1px solid #1d1f25; box-shadow: none; min-height: 52px; }\n"
-    "headerbar .title { color: #e8e8ea; font-weight: 600; }\n"
-    "headerbar .subtitle { color: #6f727a; font-size: 11px; }\n"
-    "label { color: #e8e8ea; }\n"
-    "label.dim { color: #8b8d94; }\n"
-    "label.hint { color: #6f727a; font-size: 11px; }\n"
-    "label.error { color: #ff6b6b; font-size: 12px; }\n"
+    "window, .background { background-color: #fafafa; color: #222; }\n"
+    "headerbar { background-color: #f5f5f5; background-image: none;"
+    " border-bottom: 1px solid #e0e0e0; box-shadow: none; min-height: 52px; }\n"
+    "headerbar .title { color: #222; font-weight: 600; }\n"
+    "headerbar .subtitle { color: #777; font-size: 11px; }\n"
+    "label { color: #222; }\n"
+    "label.dim { color: #666; }\n"
+    "label.hint { color: #777; font-size: 11px; }\n"
+    "label.error { color: #c00; font-size: 12px; }\n"
     "label.brand { color: #ff8c00; font-size: 52px; font-weight: 800; }\n"
-    "label.brand-sub { color: #6f727a; font-size: 12px; }\n"
+    "label.brand-sub { color: #666; font-size: 12px; }\n"
     "label.h1 { font-size: 21px; font-weight: 700; }\n"
     "label.h2 { font-size: 13px; font-weight: 600; }\n"
-    "label.value { color: #e8e8ea; }\n"
+    "label.value { color: #222; }\n"
     "label.danger { color: #ff8c00; font-size: 12px; }\n"
-    ".card { background-color: #15161b; border: 1px solid #1f2128;"
-    " border-radius: 14px; padding: 16px; }\n"
+    ".card { background-color: #ffffff; border: 1px solid #e0e0e0;"
+    " border-radius: 8px; padding: 16px; }\n"
     "list { background-color: transparent; background-image: none; }\n"
-    "list row { background-color: transparent; border-radius: 10px; margin: 2px 0; }\n"
-    "list row:hover { background-color: #1a1c22; }\n"
-    "list row:selected { background-color: #241a0c; border: 1px solid #ff8c00; }\n"
-    "entry, spinbutton { background-color: #15161b; background-image: none;"
-    " color: #e8e8ea; border: 1px solid #23252d; border-radius: 9px;"
+    "list row { background-color: transparent; border-radius: 6px; margin: 2px 0; }\n"
+    "list row:hover { background-color: #f0f0f0; }\n"
+    "list row:selected { background-color: #ffe8d6; border: 1px solid #ff8c00; }\n"
+    "entry, spinbutton { background-color: #ffffff; background-image: none;"
+    " color: #222; border: 1px solid #ccc; border-radius: 6px;"
     " padding: 7px 10px; min-height: 22px; box-shadow: none; }\n"
     "entry:focus, spinbutton:focus { border-color: #ff8c00; }\n"
-    "combobox button { background-color: #15161b; background-image: none;"
-    " color: #e8e8ea; border: 1px solid #23252d; border-radius: 9px;"
+    "combobox button { background-color: #ffffff; background-image: none;"
+    " color: #222; border: 1px solid #ccc; border-radius: 6px;"
     " padding: 7px 10px; min-height: 22px; box-shadow: none; }\n"
-    "button { background-color: #1a1c22; background-image: none; color: #e8e8ea;"
-    " border: 1px solid #23252d; border-radius: 10px; padding: 8px 18px;"
+    "button { background-color: #eeeeee; background-image: none; color: #222;"
+    " border: 1px solid #ccc; border-radius: 8px; padding: 8px 18px;"
     " box-shadow: none; }\n"
-    "button:hover { background-color: #22242c; }\n"
+    "button:hover { background-color: #e0e0e0; }\n"
     "button.primary { background-color: #ff8c00; background-image: none;"
-    " color: #121212; border: none; font-weight: 700; padding: 9px 24px; }\n"
+    " color: #ffffff; border: none; font-weight: 700; padding: 9px 24px; }\n"
     "button.primary:hover { background-color: #ffa233; }\n"
-    "button.ghost { background-color: transparent; border: 1px solid #23252d;"
-    " color: #8b8d94; }\n"
-    "button.ghost:hover { color: #e8e8ea; border-color: #3a3d46; }\n"
-    "switch { background-color: #23252d; border-radius: 12px; }\n"
+    "button.ghost { background-color: transparent; border: 1px solid #ccc;"
+    " color: #555555; }\n"
+    "button.ghost:hover { color: #222; border-color: #999; }\n"
+    "switch { background-color: #cccccc; border-radius: 12px; }\n"
     "switch:checked { background-color: #ff8c00; }\n"
-    "progressbar trough { background-color: #1a1c22; border-radius: 6px;"
+    "progressbar trough { background-color: #e0e0e0; border-radius: 6px;"
     " min-height: 8px; border: none; }\n"
     "progressbar progress { background-color: #ff8c00; border-radius: 6px;"
     " min-height: 8px; border: none; }\n"
-    "textview, textview text { background-color: #101116; color: #8b8d94; }\n"
+    "textview, textview text { background-color: #fafafa; color: #333333; }\n"
     "scrolledwindow { border: none; }\n"
-    "separator { background-color: #1f2128; min-height: 1px; }\n"
-    ".confirm-scrim { background-color: rgba(6, 7, 9, 0.86); }\n"
-    ".confirm-card { background-color: #17181d; border: 1px solid #2a2c35;"
-    " border-radius: 16px; padding: 22px; }\n";
+    "separator { background-color: #e0e0e0; min-height: 1px; }\n"
+    ".confirm-scrim { background-color: rgba(0, 0, 0, 0.35); }\n"
+    ".confirm-card { background-color: #ffffff; border: 1px solid #ddd;"
+    " border-radius: 10px; padding: 22px; }\n";
 
 /* ------------------------------------------------------------------------- */
 /* Window / app                                                              */

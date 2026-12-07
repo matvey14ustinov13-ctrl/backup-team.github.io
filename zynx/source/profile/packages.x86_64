@@ -1,9 +1,21 @@
 # ============================================================================
 # Zynx Linux package set
 #
-# This is a full XFCE desktop and installable system, not a minimal live
-# rescue image.  The kernel is the official Arch Linux 'linux' package so
-# linux-headers, DKMS and external kernel modules work out of the box.
+# This is a minimal Niri desktop and installable system, not a live rescue
+# image.  The installation medium boots straight into the graphical installer;
+# the Niri desktop is what the installed system uses.  The kernel is the
+# official Arch Linux 'linux' package so linux-headers, DKMS and external
+# kernel modules work out of the box.
+#
+# Application policy (minimal desktop):
+#   * niri     - the Wayland compositor / session
+#   * foot     - the only terminal
+#   * yazi     - the file manager (terminal UI)
+#   * Celluloid- the only media player (audio + video)
+#   * Firefox  - the browser (ShyFox userChrome theme preconfigured)
+#   * 7zip     - archive engine (compress/extract)
+# GNOME/GDM, LibreOffice, GIMP, Papers, VLC, micro and PeaZip are deliberately
+# not installed.
 # ============================================================================
 
 # Base system, shell and build tools
@@ -17,8 +29,6 @@ gtk3
 pacman
 pacman-contrib
 sudo
-nano
-vim
 git
 man-db
 man-pages
@@ -52,6 +62,10 @@ grub
 efibootmgr
 os-prober
 arch-install-scripts
+# Kiosk Wayland compositor that runs the GTK installer without a desktop.
+cage
+# Dialogs used by the zynx-update helper and the installer error paths.
+zenity
 gptfdisk
 parted
 dosfstools
@@ -69,71 +83,41 @@ ddrescue
 smartmontools
 nvme-cli
 hdparm
-gparted
-gnome-disk-utility
 
 # Networking, remote access and firewall
 networkmanager
-network-manager-applet
 modemmanager
 wpa_supplicant
 iw
 wireless-regdb
 systemd-resolvconf
 openssh
+iptables
 ufw
-gufw
 avahi
 nss-mdns
 
 # Bluetooth
 bluez
 bluez-utils
-blueman
 
-# XFCE core
-exo
-garcon
-thunar
-thunar-volman
-tumbler
-xfce4-appfinder
-xfce4-panel
-xfce4-power-manager
-xfce4-session
-xfce4-settings
-xfce4-terminal
-xfconf
-xfdesktop
-xfwm4
-
-# XFCE applications and panel plugins
-mousepad
-parole
-ristretto
-thunar-archive-plugin
-thunar-media-tags-plugin
-xfburn
-xfce4-clipman-plugin
-xfce4-notifyd
-xfce4-pulseaudio-plugin
-xfce4-screensaver
-xfce4-screenshooter
-xfce4-sensors-plugin
-xfce4-taskmanager
-xfce4-whiskermenu-plugin
-xfce4-xkb-plugin
-ffmpegthumbnailer
-poppler-glib
-
-# Display manager, session, policy and keyring
-lightdm
-lightdm-gtk-greeter
+# Niri desktop: compositor, terminal, file manager, launcher, wallpaper
+niri
+noctalia
+foot
+yazi
+fuzzel
+swaybg
+celluloid
+polkit
 accountsservice
-polkit-gnome
+# Power/battery reporting and backlight control.  The installed user is in the
+# "video" group, which owns backlight devices.
+upower
+brightnessctl
+# Secret service for Firefox/Chromium/mpv etc.  The daemon is started by the
+# PAM session hook in customize_airootfs.sh (console login, no display manager).
 gnome-keyring
-
-# Desktop integration, file services and themes
 xdg-user-dirs
 xdg-utils
 xdg-desktop-portal
@@ -142,40 +126,34 @@ desktop-file-utils
 shared-mime-info
 hicolor-icon-theme
 adwaita-icon-theme
-gnome-themes-extra
-materia-gtk-theme
 papirus-icon-theme
 gvfs
 gvfs-mtp
 gvfs-smb
 gvfs-nfs
 udisks2
-zenity
+wl-clipboard
+# Screen locking and idle management for the Niri session.
+swaylock
+swayidle
+
+# File manager helpers: previews, search, archive handling
+file
+poppler
+fd
+ripgrep
+fzf
+
+# Modern command-line replacements: ls -> eza, cat -> bat, cd -> zoxide
+eza
+bat
+zoxide
 
 # Browser
 firefox
 firefox-i18n-ru
 
-# Office suite and spelling
-libreoffice-fresh
-libreoffice-fresh-ru
-hunspell
-hunspell-en_us
-hunspell-ru
-hyphen
-hyphen-en
-libmythes
-mythes-en
-
-# PDF, images and graphics
-evince
-gimp
-galculator
-
-# Audio and video playback
-vlc
-mpv
-celluloid
+# Media: Celluloid is the only player (audio + video), mpv is its backend
 ffmpeg
 gst-plugins-base
 gst-plugins-good
@@ -187,37 +165,40 @@ libdvdcss
 libdvdread
 libdvdnav
 
-# Sound stack
+# Sound stack.  The PipeWire/WirePlumber *user* units are enabled globally in
+# customize_airootfs.sh (systemctl --global enable), because a build chroot has
+# no running user manager.  PipeWire is socket-activated at login.
 pipewire
 pipewire-pulse
+pipewire-jack
 wireplumber
-pavucontrol
 alsa-utils
 alsa-plugins
 alsa-ucm-conf
 sof-firmware
 playerctl
 
-# Printing and scanning
+# Printing and scanning (command-line tooling only; no GUI utilities)
 cups
 cups-pdf
-system-config-printer
 gutenprint
 sane
-simple-scan
 
 # Fonts
 noto-fonts
 noto-fonts-emoji
-noto-fonts-cjk
 ttf-dejavu
 ttf-liberation
 ttf-roboto
 ttf-ubuntu-font-family
+ttf-jetbrains-mono
+ttf-jetbrains-mono-nerd
 fontconfig
 freetype2
 
-# Graphics stack: AMD is the primary target, Intel/NVIDIA fallbacks included
+# Graphics stack: AMD is the primary target, Intel/NVIDIA fallbacks included.
+# Niri is Wayland-only, so the Xorg server and its video drivers are not
+# installed.  Xwayland provides X11 app support.
 mesa
 vulkan-radeon
 vulkan-icd-loader
@@ -229,20 +210,14 @@ mesa-utils
 opencl-mesa
 clinfo
 vdpauinfo
-xf86-video-amdgpu
-xf86-video-ati
-xf86-video-intel
-xf86-video-nouveau
-xf86-video-vesa
-xf86-input-libinput
-xorg-server
-xorg-xinit
-xorg-xrandr
-xorg-xinput
-xorg-xset
-xorg-xrdb
-xorg-xmodmap
-xorg-xhost
+# VA-API hardware decoding.  Intel Gen8+ uses the iHD driver.  AMD/radeonsi
+# VA-API is built into Mesa since 24.2: the old "libva-mesa-driver" package is
+# now a virtual provide of "mesa", so it must NOT be listed as a package.
+intel-media-driver
+xorg-xwayland
+# Niri spawns xwayland-satellite automatically when it is on PATH; without it
+# X11 applications (and some Electron/Steam helpers) do not start.
+xwayland-satellite
 
 # 32-bit / multilib runtime
 lib32-mesa
@@ -255,14 +230,11 @@ lib32-glibc
 lib32-gamemode
 lib32-libdrm
 
-# Archive tools (file-roller is the GUI unpacker)
-file-roller
+# Archive engines used by yazi and the command line
 7zip
 unzip
 zip
 unrar
 xz
 zstd
-
-# Editors and small desktop extras
-geany
+bzip2
