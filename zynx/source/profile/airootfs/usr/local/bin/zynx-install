@@ -662,27 +662,55 @@ copy_system() {
     sync
 }
 
+# Locate a file on the installation medium.  Depending on the boot method the
+# ISO may be mounted at /run/archiso/bootmnt, but that mount is removed when the
+# medium is booted with copytoram=y.  The running medium also carries the very
+# kernel it booted in /usr/lib/modules/<kver>/vmlinuz, which is always available
+# from the squashfs, so use it as a fallback.  As a last resort mount the ISO by
+# its filesystem label read-only.
+find_medium_file() {
+    local name=$1 dir src dev tmp=/run/zynx-medium
+    for dir in \
+        "/run/archiso/bootmnt/arch/boot/x86_64" \
+        "/run/archiso/bootmnt/arch/boot" \
+        "/run/archiso/bootmnt" \
+        "/boot"; do
+        [[ -f "$dir/$name" ]] && { printf '%s\n' "$dir/$name"; return 0; }
+    done
+    if [[ "$name" == "vmlinuz-linux" ]]; then
+        for src in "/usr/lib/modules/$(uname -r)/vmlinuz" /usr/lib/modules/*/vmlinuz; do
+            [[ -f "$src" ]] && { printf '%s\n' "$src"; return 0; }
+        done
+        install -d -m 0755 "$tmp"
+        if ! mountpoint -q "$tmp" 2>/dev/null; then
+            dev=$(blkid -t LABEL=ZYNX -o device 2>/dev/null | head -n1 || true)
+            [[ -n "$dev" ]] && mount -o ro "$dev" "$tmp" 2>/dev/null || true
+        fi
+        if [[ -f "$tmp/arch/boot/x86_64/$name" ]]; then
+            printf '%s\n' "$tmp/arch/boot/x86_64/$name"
+            return 0
+        fi
+    fi
+    return 1
+}
+
 copy_kernel_and_ucode() {
-    local f src found
+    local f found
     log "Copying the kernel and microcode from the installation medium"
     for f in vmlinuz-linux amd-ucode.img intel-ucode.img; do
-        found=""
-        for src in \
-            "/run/archiso/bootmnt/arch/boot/x86_64/$f" \
-            "/run/archiso/bootmnt/arch/boot/$f" \
-            "/boot/$f"; do
-            if [[ -f "$src" ]]; then
-                found="$src"
-                break
-            fi
-        done
-        if [[ -n "$found" ]]; then
+        if found=$(find_medium_file "$f"); then
             install -m 0644 "$found" "$MOUNT/boot/$f"
             log "  $f <- $found"
         elif [[ "$f" == vmlinuz-linux ]]; then
+            warn "Searched /run/archiso/bootmnt, /boot, /usr/lib/modules/*/vmlinuz and LABEL=ZYNX"
+            mountpoint -q /run/archiso/bootmnt \
+                && warn "/run/archiso/bootmnt is mounted but has no $f"
             die "Could not find $f on the installation medium."
         fi
     done
+    if mountpoint -q /run/zynx-medium 2>/dev/null; then
+        umount /run/zynx-medium 2>/dev/null || true
+    fi
 }
 
 write_target_config() {

@@ -135,7 +135,9 @@ GPL v3. Arch Linux packages and the Linux kernel keep their own licenses.
 
 ## Current build
 
-**2026.12.07** — ISO `zynx-2026.12.07-x86_64.iso`, 2,187,821,056 bytes
-(2.04 GiB), SHA256
-`4813f985a77443e4de2ff73b493bcd7e26e47ef66ca910a996299defa505d837`.
-Published as a split 7z archive (`zynx-2026.12.07-release.7z.001`, `.002`).
+**2026.12.08** — the first working release: this image was installed from this
+very medium on real hardware and boots into the Niri desktop. ISO
+`zynx-2026.12.08-x86_64.iso`, 2,187,821,056 bytes (2.04 GiB), SHA256
+`f9b434a14831bb8ccd407ffd858c80afd21c1d2e2e163405784f89bf26e1b5b4`.
+Published as a split 7z archive: `zynx-2026.12.08-release.7z.001`
+(1,992,294,400 bytes) and `zynx-2026.12.08-release.7z.002` (182,206,886 bytes).

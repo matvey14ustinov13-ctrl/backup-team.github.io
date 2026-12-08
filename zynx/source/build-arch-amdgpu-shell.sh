@@ -227,8 +227,11 @@ if grep -Eq '^linux-(zynx|custom|amdgpu)' "$PKG_LIST"; then
 fi
 
 PKG_COUNT=${#PKGS[@]}
+# The sync database consulted here can lag behind the packages mkarchiso later
+# installs, so the authoritative kernel version is read from the finished ISO
+# (arch/pkglist.x86_64.txt) below.  This value is only an early hint.
 LINUX_VERSION="$("${PACMAN[@]}" -Si -- linux | awk -F': ' '/^Version[[:space:]]*:/ {print $2; exit}')"
-log "Zynx package set: $PKG_COUNT packages; Arch kernel: $LINUX_VERSION"
+log "Zynx package set: $PKG_COUNT packages; Arch kernel (sync DB): $LINUX_VERSION"
 
 # ---------------------------------------------------------------------------
 # Assemble the archiso profile: releng base + project overlay

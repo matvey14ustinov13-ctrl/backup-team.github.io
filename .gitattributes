@@ -19,3 +19,6 @@
 *.zip           binary
 *.z01           binary
 *.z02           binary
+# Extension-less installer scripts must stay LF: a CRLF shebang breaks them on Linux.
+zynx/source/profile/airootfs/usr/local/bin/zynx-install text eol=lf
+zynx/source/profile/airootfs/usr/local/bin/zynx-update  text eol=lf
