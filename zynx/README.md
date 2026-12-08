@@ -135,9 +135,12 @@ GPL v3. Arch Linux packages and the Linux kernel keep their own licenses.
 
 ## Current build
 
-**2026.12.08** — the first working release: this image was installed from this
-very medium on real hardware and boots into the Niri desktop. ISO
-`zynx-2026.12.08-x86_64.iso`, 2,187,821,056 bytes (2.04 GiB), SHA256
-`f9b434a14831bb8ccd407ffd858c80afd21c1d2e2e163405784f89bf26e1b5b4`.
-Published as a split 7z archive: `zynx-2026.12.08-release.7z.001`
-(1,992,294,400 bytes) and `zynx-2026.12.08-release.7z.002` (182,206,886 bytes).
+**2026.12.08.1** — the first working release, revision .1: the image was
+installed from this very medium on real hardware and boots into the Niri
+desktop; this revision fixes the default terminal font (`foot.ini` now uses
+`JetBrainsMono Nerd Font Mono` with monospace fallbacks and `dpi-aware=yes`).
+ISO `zynx-2026.12.08.1-x86_64.iso`, 2,187,821,056 bytes (2.04 GiB), SHA256
+`bf3c1cd3da7415f29c3b089b6d986d8a48de6577e11d996a1d780d684218e2be`.
+Published as a split 7z archive: `zynx-2026.12.08.1-release.7z.001`
+(1,992,294,400 bytes) and `zynx-2026.12.08.1-release.7z.002`
+(182,223,278 bytes).

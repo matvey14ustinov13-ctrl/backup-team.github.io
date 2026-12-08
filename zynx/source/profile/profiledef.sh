@@ -9,7 +9,10 @@ iso_name="zynx"
 iso_label="ZYNX"                        # max 11 chars, otherwise FAT32/EFI breaks
 iso_publisher="Zynx Linux"
 iso_application="Zynx Linux Installation Medium"
-iso_version="$(date --date="@${SOURCE_DATE_EPOCH:-$(date +%s)}" +%Y.%m.%d)"
+# Date-based by default; ZYNX_VERSION lets a rebuild of the same day ship as a
+# distinct revision (for example ZYNX_VERSION=2026.12.08.1) without touching
+# the date itself.
+iso_version="${ZYNX_VERSION:-$(date --date="@${SOURCE_DATE_EPOCH:-$(date +%s)}" +%Y.%m.%d)}"
 
 install_dir="arch"
 arch="x86_64"

@@ -86,7 +86,7 @@
 </head>
 <body>
     <header>
-        <h1>Zynx Linux <span class="badge">2026.12.08</span></h1>
+        <h1>Zynx Linux <span class="badge">2026.12.08.1</span></h1>
         <p>An offline Arch Linux installation medium with the Niri Wayland desktop, built by Backup Team.</p>
     </header>
 
@@ -109,15 +109,18 @@
         </a>
 
         <div class="note">
-            <strong>Release 2026.12.08 — the first working release.</strong> This build was
-            installed from this very medium on real hardware (UEFI, GRUB, dual-boot with
-            Windows kept intact) and boots into the Niri desktop, so it is the first image
-            verified end to end. ISO 2.04 GiB, published on GitHub as a split
-            <strong>7z</strong> archive (<code>zynx-2026.12.08-release.7z.001</code> and
-            <code>.002</code>) with the ISO, its SHA256 checksum, <code>SHA256SUMS.txt</code>
-            and the installation guides. The ISO is larger than GitHub's 2 GiB per-file
-            limit, so it is split into volumes. Verify the SHA256, then write the image to a
-            USB drive (<code>sudo dd</code> or Rufus in DD mode).
+            <strong>Release 2026.12.08.1 — the first working release, terminal fix.</strong>
+            The base 2026.12.08 build was installed from this very medium on real hardware
+            (UEFI, GRUB, dual-boot with Windows kept intact) and boots into the Niri desktop,
+            so it is the first image verified end to end. This revision fixes the default
+            <strong>foot</strong> terminal configuration: the text was tiny, cramped or
+            overlapping because the font had no fallback and <code>dpi-aware</code> was off.
+            ISO 2.04 GiB, published on GitHub as a split <strong>7z</strong> archive
+            (<code>zynx-2026.12.08.1-release.7z.001</code> and <code>.002</code>) with the ISO,
+            its SHA256 checksum, <code>SHA256SUMS.txt</code> and the installation guides. The
+            ISO is larger than GitHub's 2 GiB per-file limit, so it is split into volumes.
+            Verify the SHA256, then write the image to a USB drive (<code>sudo dd</code> or
+            Rufus in DD mode).
         </div>
 
         <h2>What you get</h2>
@@ -243,7 +246,7 @@ Get-FileHash .\zynx-YYYY.MM.DD-x86_64.iso -Algorithm SHA256   # PowerShell</pre>
     </main>
 
     <footer>
-        <p><a href="../">Backup Team</a> · <a href="https://github.com/matvey14ustinov13-ctrl">GitHub</a> · GPL v3 · build 2026.12.08</p>
+        <p><a href="../">Backup Team</a> · <a href="https://github.com/matvey14ustinov13-ctrl">GitHub</a> · GPL v3 · build 2026.12.08.1</p>
     </footer>
 </body>
 </html>

@@ -220,13 +220,26 @@ EOF
 
 cat > /etc/skel/.config/foot/foot.ini <<'EOF'
 # Zynx Linux default foot terminal: dark, translucent, rounded-friendly.
+#
+# Fonts: foot sizes every cell from the *first* font in the list, so the
+# primary entry must be a real monospace face.  "JetBrainsMono Nerd Font Mono"
+# is the single-width variant of the patched family (the plain "Nerd Font"
+# variant is the same for ASCII, but "Propo" is proportional and would make
+# text overlap); "JetBrains Mono" and "monospace" are explicit fallbacks in
+# case the Nerd Font package is ever removed.  Without the fallbacks foot
+# falls back to a proportional sans-serif and the whole terminal looks
+# squashed, which is what earlier builds did.
+#
+# dpi-aware:  "no" pinned the font to 96 DPI, so on a HiDPI panel or with a
+# Niri output scale the glyphs came out tiny and cramped.  "yes" lets foot
+# honour the real DPI and keeps the text the same physical size on every
+# monitor (identical behaviour on a plain 96 DPI display).
 [main]
 term=foot
-font=JetBrainsMono Nerd Font:size=11
+font=JetBrainsMono Nerd Font Mono:size=11, JetBrains Mono:size=11, monospace:size=11
 line-height=1.2
-letter-spacing=0
 pad=16x16
-dpi-aware=no
+dpi-aware=yes
 
 [scrollback]
 lines=10000
